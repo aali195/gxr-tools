@@ -4,7 +4,7 @@
 
 Quick use of the packaged apps is covered in the root [README](../README.md). This page is for
 running the **GXR Tools** suite from source, understanding the layout, testing changes and building
-the six executables.
+the six local executable artifacts that feed the released GUI and CLI packages.
 
 ## Source setup
 
@@ -85,6 +85,12 @@ dist/gxr-home-creator.exe    home creator windowed editor
 dist/gxr-home-creator-cli.exe home creator terminal/CLI
 ```
 
+For a release package, the three GUI executables stay as individual downloads and
+`tools/package_release.py` groups the three CLI executables into
+`dist/gxr-tools-cli-<tag>.zip`. The ZIP includes `CLI-README.txt` and
+`CLI-SHA256SUMS.txt`; the top-level `SHA256SUMS.txt` covers the GUI executables
+and the CLI ZIP.
+
 The manager bundles cryptography for APK signature checks and imports homes from
 `.gxrhome` bundles, plus its `gxr_tools/manager/samples/` data. The home creator
 bundles Pillow, numpy, cryptography, its CLI and the FastAPI/webview editor with
@@ -122,8 +128,10 @@ The `release` job runs only for `v*` tags after tests pass. It:
 
 1. Builds both profiler executables, both manager executables and both home creator executables.
 2. Verifies all six files and runs the three CLI help commands as a smoke test.
-3. Writes `dist/SHA256SUMS.txt`.
-4. Uploads a `gxr-tools-windows` workflow artifact.
-5. Creates or updates the **GXR Tools** GitHub release using the tag name.
+3. Runs `python tools/package_release.py --dist dist --tag <tag>` to create the CLI ZIP and checksums.
+4. Extracts the CLI ZIP and smoke-tests the packaged CLI executables.
+5. Uploads a `gxr-tools-windows` workflow artifact containing the three GUI executables, the CLI ZIP
+   and `SHA256SUMS.txt`.
+6. Creates or updates the **GXR Tools** GitHub release using the tag name.
 
 Create a release by pushing a tag such as `v2.1.0`.

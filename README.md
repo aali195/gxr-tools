@@ -8,8 +8,8 @@ Three local Windows apps for a **Samsung Galaxy XR (SM-I610)**:
 | **GXR Manager** | `gxr-manager.exe` | Diagnostics, apps, installer, files, settings and home environments. | Only after confirmation |
 | **GXR Home Creator** | `gxr-home-creator.exe` | Build and preview signed `.gxrhome` panorama bundles. | None |
 
-Each app also ships a terminal build: `gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
-`gxr-home-creator-cli.exe`.
+The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
+`gxr-home-creator-cli.exe`) are distributed together in `gxr-tools-cli-<version>.zip`.
 
 ## Requirements
 
@@ -193,11 +193,17 @@ uninstalls or modifies packages. Details:
 
 ## Development and local data
 
-GXR Tools releases contain six one-file Windows executables:
+GXR Tools releases contain three GUI executables plus one optional CLI ZIP:
 
-- `gxr-profiler.exe` / `gxr-profiler-cli.exe`
-- `gxr-manager.exe` / `gxr-manager-cli.exe`
-- `gxr-home-creator.exe` / `gxr-home-creator-cli.exe`
+- `gxr-profiler.exe`
+- `gxr-manager.exe`
+- `gxr-home-creator.exe`
+- `gxr-tools-cli-<version>.zip` with the three `*-cli.exe` terminal builds
+
+Extract the CLI ZIP into the same folder as the GUI executables if you want the profiler CLI
+recording lock to be shared with GXR Manager. If you extract it elsewhere, set `GXR_STATE_DIR` to the
+folder containing `recording.json`. The CLI ZIP also includes `CLI-README.txt` and
+`CLI-SHA256SUMS.txt`.
 
 Building from source requires Python 3.11+; see
 [development, tests and packaging](docs/DEVELOPMENT.md).

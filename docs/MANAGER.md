@@ -32,10 +32,14 @@ HTML report.
 
 ## Running both apps
 
-Keep `gxr-profiler.exe`, `gxr-manager.exe` and their CLI companions in the same folder. The profiler
-writes a small `recording.json` heartbeat while a run is active; the manager reads it and blocks
-device-changing actions in Apps, Installer and Settings while the profiler records. The manager shows a
-red banner while the profiler is recording.
+Keep `gxr-profiler.exe` and `gxr-manager.exe` in the same folder. The profiler writes a small
+`recording.json` heartbeat while a run is active; the manager reads it and blocks device-changing
+actions in Apps, Installer and Settings while the profiler records. The manager shows a red banner
+while the profiler is recording.
+
+The CLI executables are distributed in `gxr-tools-cli-<version>.zip`. Extract that ZIP into the same
+folder as the GUI executables if you want CLI recordings to share the recording lock. If you extract
+it elsewhere, set `GXR_STATE_DIR` to the folder containing `recording.json`.
 
 Both apps use ADB independently. The manager handles device-changing actions; the profiler only reads
 telemetry, so they can run together safely. When no device is ready, both apps show a **Connect

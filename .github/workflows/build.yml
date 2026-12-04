@@ -75,6 +75,7 @@ jobs:
       - name: Verify all executables
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
           $paths = @(
             "dist/gxr-profiler.exe",
             "dist/gxr-profiler-cli.exe",
@@ -88,27 +89,61 @@ jobs:
               throw "Missing build output: $path"
             }
           }
-          & "dist/gxr-profiler-cli.exe" --help | Out-Null
-          & "dist/gxr-manager-cli.exe" --help | Out-Null
-          & "dist/gxr-home-creator-cli.exe" --help | Out-Null
+          foreach ($exe in @("gxr-profiler-cli.exe", "gxr-manager-cli.exe", "gxr-home-creator-cli.exe")) {
+            $path = Join-Path "dist" $exe
+            & $path --help | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              throw "$exe --help failed"
+            }
+          }
 
-      - name: Generate SHA256 checksums
+      - name: Package CLI tools and checksums
+        run: python tools/package_release.py --dist dist --tag "${{ github.ref_name }}"
+
+      - name: Verify CLI ZIP
         shell: pwsh
         run: |
-          Get-FileHash -Algorithm SHA256 -LiteralPath "dist/gxr-profiler.exe", "dist/gxr-profiler-cli.exe", "dist/gxr-manager.exe", "dist/gxr-manager-cli.exe", "dist/gxr-home-creator.exe", "dist/gxr-home-creator-cli.exe" |
-            ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
-            Set-Content -LiteralPath "dist/SHA256SUMS.txt" -Encoding ascii
+          $ErrorActionPreference = "Stop"
+          $zipPath = "dist/gxr-tools-cli-${{ github.ref_name }}.zip"
+          if (-not (Test-Path -LiteralPath $zipPath)) {
+            throw "Missing CLI zip: $zipPath"
+          }
+          $zip = Get-Item -LiteralPath $zipPath
+          $extract = "dist/cli-smoke"
+          Remove-Item -LiteralPath $extract -Recurse -Force -ErrorAction SilentlyContinue
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $extract -Force
+          $executables = @(
+            "gxr-profiler-cli.exe",
+            "gxr-manager-cli.exe",
+            "gxr-home-creator-cli.exe"
+          )
+          foreach ($name in $executables) {
+            $path = Join-Path $extract $name
+            if (-not (Test-Path -LiteralPath $path)) {
+              throw "CLI zip is missing $name"
+            }
+            & $path --help | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              throw "$name --help failed"
+            }
+          }
+          foreach ($name in @("CLI-README.txt", "CLI-SHA256SUMS.txt")) {
+            if (-not (Test-Path -LiteralPath (Join-Path $extract $name))) {
+              throw "CLI zip is missing $name"
+            }
+          }
+          if (-not (Test-Path -LiteralPath "dist/SHA256SUMS.txt")) {
+            throw "Missing SHA256SUMS.txt"
+          }
 
       - uses: actions/upload-artifact@v4
         with:
           name: gxr-tools-windows
           path: |
             dist/gxr-profiler.exe
-            dist/gxr-profiler-cli.exe
             dist/gxr-manager.exe
-            dist/gxr-manager-cli.exe
             dist/gxr-home-creator.exe
-            dist/gxr-home-creator-cli.exe
+            dist/gxr-tools-cli-${{ github.ref_name }}.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -120,9 +155,7 @@ jobs:
           generate_release_notes: true
           files: |
             dist/gxr-profiler.exe
-            dist/gxr-profiler-cli.exe
             dist/gxr-manager.exe
-            dist/gxr-manager-cli.exe
             dist/gxr-home-creator.exe
-            dist/gxr-home-creator-cli.exe
+            dist/gxr-tools-cli-${{ github.ref_name }}.zip
             dist/SHA256SUMS.txt

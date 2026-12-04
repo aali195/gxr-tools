@@ -12,6 +12,10 @@ GXR Tools is three apps over one shared core. Start with the app you need.
 | CLI | `gxr-profiler-cli.exe` | `gxr-manager-cli.exe` | `gxr-home-creator-cli.exe` |
 | Guide | [Profiler guide](PROFILER.md) | [Manager guide](MANAGER.md) | [Creator guide](HOME_CREATOR.md) |
 
+The CLI executables are distributed together in `gxr-tools-cli-<version>.zip`; the main downloads are
+the three GUI executables. Extract the CLI ZIP into the same folder as the GUI apps to share the
+profiler recording lock, or set `GXR_STATE_DIR` to the folder containing `recording.json`.
+
 ## GXR Profiler
 
 - [Profiler guide](PROFILER.md) - capture profiles, output/schema, data sources, safety and fair runs.
@@ -34,7 +38,7 @@ GXR Tools is three apps over one shared core. Start with the app you need.
 ## Shared reference
 
 - [Development, tests and packaging](DEVELOPMENT.md)
-- [CLI reference](CLI.md) - profiler and manager CLIs, plus device selection.
+- [CLI reference](CLI.md) - profiler, manager and home creator CLIs, plus device selection.
 - [Examples](examples/README.md) - sanitized snippets and device quirks.
 - [Exported reports](gxr-findings/reports/README.md) - thermal-mod and soft-reboot investigations.
 
