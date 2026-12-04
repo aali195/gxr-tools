@@ -13,6 +13,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 import gxr_tools.core
+from gxr_tools.core.app_settings import AppSettings
 from gxr_tools.core.device_connection import DeviceConnectionService
 from gxr_tools.core.device_connection import router as device_router
 from gxr_tools.core.paths import default_runs_dir
@@ -40,7 +41,8 @@ def create_app(runs_dir: str | None = None, serial: str | None = None) -> FastAP
     app.state.token = secrets.token_urlsafe(24)
     app.state.store = RunStore(runs_dir)
     app.state.manager = RecordManager(runs_dir, serial)
-    app.state.device = DeviceConnectionService(serial)
+    app.state.settings = AppSettings()
+    app.state.device = DeviceConnectionService(serial, app.state.settings)
 
     app.include_router(device_router)
     app.include_router(spec.router)

@@ -142,6 +142,10 @@ def test_shared_assets_contain_toast_and_copy_styles():
     assert "initDeviceConnection" in js
     assert "refreshDeviceStatus" in js
     assert "device-modal-backdrop" in js
+    assert "last_device" in js
+    assert "deviceStored(" not in js
+    assert "deviceStore(" not in js
+    assert "gxr-profiler.device." not in js
     assert "Connect headset" in js
     assert "/api/device/status" in js
     assert "/api/device/connect" in js

@@ -99,11 +99,13 @@ same way.
 
 When invoked from a terminal with arguments, the windowed exes attach to the parent console.
 `runs/` and `reports/` are created next to the profiler exe; manager staging/logs are next to the
-manager exe. The exe folder must be writable, or pass `--runs-dir` / `--out`.
+manager exe. Shared preferences such as the last ADB address live in `settings.json` in the same
+folder. The exe folder must be writable, or pass `--runs-dir` / `--out`.
 
 Source runs use the current directory for runtime folders (`homes/`, `reports/`,
-`files-staging/`, `runs/`). Set `GXR_RUNTIME_DIR` to an isolated folder when running from the
-repository; the test suite sets it automatically so tests do not write into the project root.
+`files-staging/`, `runs/`, `settings.json`). Set `GXR_RUNTIME_DIR` to an isolated folder when
+running from the repository; the test suite sets it automatically so tests do not write into the
+project root.
 
 ## CI and releases
 

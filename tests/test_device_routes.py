@@ -2,7 +2,9 @@ import re
 
 from fastapi.testclient import TestClient
 
+from gxr_tools.core import device_connection
 from gxr_tools.core.adb import AdbError
+from gxr_tools.core.app_settings import AppSettings
 from gxr_tools.manager.server.app import create_manager_app
 from gxr_tools.profiler.server.app import create_app as create_profiler_app
 
@@ -95,3 +97,32 @@ def test_profiler_registers_device_routes(tmp_path):
     status = client.get("/api/device/status")
     assert status.status_code == 200
     assert status.json()["connected"] is True
+
+
+def test_connect_route_remembers_the_device_target(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        device_connection,
+        "adb_connect",
+        lambda host, port, *, serial=None: {"address": f"{host}:{port}", "serial": "ready"},
+    )
+    monkeypatch.setattr(
+        device_connection,
+        "device_status",
+        lambda serial=None: {"connected": True, "serial": "ready", "error": ""},
+    )
+    app = create_manager_app()
+    settings = AppSettings(tmp_path / "settings.json")
+    app.state.device = device_connection.DeviceConnectionService(settings=settings)
+    client = TestClient(app)
+    token = _token(client)
+
+    response = client.post(
+        "/api/device/connect",
+        json={"host": "192.168.0.2", "port": 5555},
+        headers={"X-GXR-Profiler-Token": token},
+    )
+
+    assert response.status_code == 200
+    expected = {"host": "192.168.0.2", "port": 5555}
+    assert response.json()["status"]["last_device"] == expected
+    assert client.get("/api/device/status").json()["last_device"] == expected

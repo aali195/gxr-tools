@@ -396,6 +396,7 @@ const deviceUiState = {
   serial: "",
   adb: "adb",
   error: "",
+  lastDevice: { host: "", port: "" },
   modalFocus: null,
 };
 
@@ -409,27 +410,19 @@ function noteDeviceError(message) {
   renderDeviceBanner();
 }
 
-function deviceStored(name, fallback) {
-  try {
-    const value = localStorage.getItem("gxr-profiler.device." + name);
-    return value == null ? fallback : value;
-  } catch (e) {
-    return fallback;
-  }
-}
-
-function deviceStore(name, value) {
-  try {
-    localStorage.setItem("gxr-profiler.device." + name, String(value));
-  } catch (e) {}
-}
-
 function deviceApplyStatus(data) {
   deviceUiState.checked = true;
   deviceUiState.connected = !!(data && data.connected);
   deviceUiState.serial = (data && data.serial) || "";
   deviceUiState.adb = (data && data.adb) || "adb";
   deviceUiState.error = (data && data.error) || "";
+  const last = data && data.last_device;
+  if (last && typeof last === "object") {
+    deviceUiState.lastDevice = {
+      host: last.host || "",
+      port: last.port == null ? "" : last.port,
+    };
+  }
   renderDeviceBanner();
   if (deviceUiState.connected) deviceCloseModal();
 }
@@ -537,8 +530,8 @@ function deviceOpenModal() {
     form.appendChild(field);
     return input;
   };
-  const hostInput = makeField("IP address", "text", deviceStored("host", ""), "192.168.1.50");
-  const portInput = makeField("Connection port", "number", deviceStored("port", ""), "e.g. 37421");
+  const hostInput = makeField("IP address", "text", deviceUiState.lastDevice.host, "192.168.1.50");
+  const portInput = makeField("Connection port", "number", deviceUiState.lastDevice.port, "e.g. 37421");
   portInput.min = "1";
   portInput.max = "65535";
   const pairPortInput = makeField("Pairing port (optional)", "number", "", "e.g. 41234");
@@ -635,8 +628,6 @@ function deviceOpenModal() {
     submit.textContent = "Connecting...";
     try {
       const result = await jpost("/api/device/connect", body);
-      deviceStore("host", host);
-      deviceStore("port", port);
       deviceApplyStatus(result.status || { connected: true, serial: result.serial });
       deviceCloseModal();
       showToast({
