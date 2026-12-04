@@ -13,6 +13,8 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 import gxr_tools.core
+from gxr_tools.core.device_connection import DeviceConnectionService
+from gxr_tools.core.device_connection import router as device_router
 from gxr_tools.core.paths import default_reports_dir
 from gxr_tools.core.recording_state import is_recording
 from gxr_tools.core.server import asset_version, install_local_guard, resolve_port, start_uvicorn, wait_for_server
@@ -53,7 +55,9 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
     app.state.files = FilesService(serial, busy_check=is_recording)
     app.state.homes = HomesService(serial, busy_check=is_recording)
     app.state.home_library = HomeLibraryService(app.state.homes)
+    app.state.device = DeviceConnectionService(serial)
 
+    app.include_router(device_router)
     app.include_router(apps.router)
     app.include_router(settings.router)
     app.include_router(debug.router)

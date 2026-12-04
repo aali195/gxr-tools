@@ -8,7 +8,7 @@ import json
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import StreamingResponse
 
-from gxr_tools.core.adb import CONNECT_POLL_S, CONNECT_WAIT_S, AdbError, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.poller import Poller
 
 from ..deps import ManagerDep
@@ -23,7 +23,7 @@ def preview(manager: ManagerDep):
     if manager.state().get("status") == "recording":
         raise HTTPException(status_code=409, detail="recording in progress")
     try:
-        adb = RealAdb(serial=resolve_serial(manager.serial, wait_seconds=CONNECT_WAIT_S, poll_seconds=CONNECT_POLL_S))
+        adb = RealAdb(serial=resolve_serial_ready(manager.serial))
         data = Poller(adb).poll_preview()
     except AdbError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

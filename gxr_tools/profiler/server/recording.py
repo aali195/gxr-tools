@@ -6,7 +6,7 @@ import logging
 import threading
 from collections import deque
 
-from gxr_tools.core.adb import CONNECT_POLL_S, CONNECT_WAIT_S, AdbError, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.naming import validate_run_name
 from gxr_tools.core.recording_state import RecordingMarker
 
@@ -55,7 +55,7 @@ class RecordManager:
             if self.thread and self.thread.is_alive():
                 raise RuntimeError("a recording is already running")
         try:
-            serial = resolve_serial(self.serial, wait_seconds=CONNECT_WAIT_S, poll_seconds=CONNECT_POLL_S)
+            serial = resolve_serial_ready(self.serial)
         except AdbError as exc:
             with self.lock:
                 self.status = "error"

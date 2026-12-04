@@ -30,6 +30,10 @@ Each app also ships a terminal build: `gxr-profiler-cli.exe`, `gxr-manager-cli.e
    adb devices
    ```
 
+   Both apps also show a **Connect headset** banner when no device is ready. Enter the IP and
+   Wireless debugging port there, and optionally the pairing port/code if this PC has not been
+   paired yet.
+
 3. Put the profiler and manager in the same writable folder so they share the recording lock.
    The creator can sit anywhere; it never uses ADB.
 

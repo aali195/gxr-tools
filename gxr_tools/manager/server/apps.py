@@ -8,7 +8,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.parsers.util import split_sections
 from gxr_tools.core.paths import default_reports_dir
 
@@ -84,7 +84,7 @@ class AppsService:
         )
 
     def _adb(self) -> AdbClient:
-        return self.adb_factory(serial=resolve_serial(self.serial))
+        return self.adb_factory(serial=resolve_serial_ready(self.serial))
 
     def _action_specs(self) -> dict:
         specs = {}

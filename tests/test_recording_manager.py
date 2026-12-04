@@ -21,21 +21,16 @@ class _FakeRecorder:
 def test_record_manager_waits_for_adb(monkeypatch, tmp_path):
     calls = []
 
-    def fake_resolve(serial=None, **kwargs):
-        calls.append(kwargs)
+    def fake_resolve(serial=None):
+        calls.append(serial)
         return "fake"
 
-    monkeypatch.setattr(recording, "resolve_serial", fake_resolve)
+    monkeypatch.setattr(recording, "resolve_serial_ready", fake_resolve)
     monkeypatch.setattr(recording, "Recorder", _FakeRecorder)
     manager = recording.RecordManager(str(tmp_path))
     manager.start(RunConfig(name="run", out_dir=str(tmp_path), processes=False))
     try:
-        assert calls == [
-            {
-                "wait_seconds": recording.CONNECT_WAIT_S,
-                "poll_seconds": recording.CONNECT_POLL_S,
-            }
-        ]
+        assert calls == [None]
     finally:
         manager.shutdown()
 
@@ -54,7 +49,7 @@ class _BlockingRecorder(_FakeRecorder):
 
 
 def test_record_manager_holds_the_shared_marker_until_shutdown(monkeypatch, tmp_path):
-    monkeypatch.setattr(recording, "resolve_serial", lambda serial=None, **kwargs: "fake")
+    monkeypatch.setattr(recording, "resolve_serial_ready", lambda serial=None: "fake")
     monkeypatch.setattr(recording, "Recorder", _BlockingRecorder)
     manager = recording.RecordManager(str(tmp_path))
     manager.start(RunConfig(name="marker-run", out_dir=str(tmp_path), processes=False))
@@ -72,7 +67,7 @@ def test_record_manager_keeps_final_elapsed(monkeypatch, tmp_path):
     class _TimedRecorder(_BlockingRecorder):
         recording_elapsed_s = 2.5
 
-    monkeypatch.setattr(recording, "resolve_serial", lambda serial=None, **kwargs: "fake")
+    monkeypatch.setattr(recording, "resolve_serial_ready", lambda serial=None: "fake")
     monkeypatch.setattr(recording, "Recorder", _TimedRecorder)
     manager = recording.RecordManager(str(tmp_path))
     manager.start(RunConfig(name="timed-run", out_dir=str(tmp_path), processes=False))

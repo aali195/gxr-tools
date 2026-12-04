@@ -9,7 +9,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.fs import atomic_write_text
 from gxr_tools.core.paths import ensure_writable_dir
 
@@ -46,7 +46,7 @@ class DebugManager:
                 if self.thread and self.thread.is_alive():
                     raise RuntimeError("a diagnostics snapshot is already running")
             try:
-                serial = resolve_serial(self.serial)
+                serial = resolve_serial_ready(self.serial)
             except AdbError as exc:
                 with self.lock:
                     self.status = "error"

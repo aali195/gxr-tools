@@ -37,6 +37,8 @@ def test_profiler_keeps_only_run_tabs():
     assert 'data-tab="compare"' in html
     assert 'data-tab="tools"' not in html
     assert 'id="tools-separator"' not in html
+    assert 'id="device-banner"' in html
+    assert 'id="device-connect-btn"' in html
     assert 'id="viewtools"' in html
     assert html.count('class="toolbtn view-only"') == 3
     assert "/common/common.css" in html
@@ -68,6 +70,8 @@ def test_manager_ui_contains_device_tools():
     js = "\n".join(_read(MANAGER_WEB / name) for name in MANAGER_JS_FILES)
     assert "GXR Manager" in html
     assert 'id="recording-banner"' in html
+    assert 'id="device-banner"' in html
+    assert 'id="device-connect-btn"' in html
     assert "/common/common.css" in html
     assert "/common/common.js" in html
     for name in MANAGER_JS_FILES:
@@ -94,6 +98,7 @@ def test_manager_ui_contains_device_tools():
     assert "FPS cap" in js
     assert "Load apps" in js
     assert "Load settings" in js
+    assert "Load files" in js
     assert "renderFilesTool" in js
     assert "/api/files" in js
     assert "/api/files/download" in js
@@ -134,6 +139,13 @@ def test_shared_assets_contain_toast_and_copy_styles():
     css = _read(COMMON_WEB / "common.css")
     assert "toast-region" in js
     assert "showToast" in js
+    assert "initDeviceConnection" in js
+    assert "refreshDeviceStatus" in js
+    assert "device-modal-backdrop" in js
+    assert "Connect headset" in js
+    assert "/api/device/status" in js
+    assert "/api/device/connect" in js
+    assert "setInterval(refreshDeviceStatus" not in js
     assert "TOAST_DEFAULT_MS = 7000" in js
     assert "TOAST_WARNING_MS = 10000" in js
     assert "TOAST_LONG_MS = 15000" in js
@@ -153,6 +165,8 @@ def test_shared_assets_contain_toast_and_copy_styles():
     assert ".toast-body:focus-visible" in css
     assert ".copyblock" in css
     assert ".copybtn" in css
+    assert ".device-banner" in css
+    assert ".device-modal-backdrop" in css
 
 
 def test_manager_installer_done_clears_in_place():

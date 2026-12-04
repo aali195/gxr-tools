@@ -8,7 +8,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
-from gxr_tools.core.adb import CONNECT_POLL_S, CONNECT_WAIT_S, AdbClient, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbClient, RealAdb, resolve_serial_ready
 from gxr_tools.core.paths import default_reports_dir
 
 from ..core.setting_types import STATUS_ACTIVE, STATUS_INACTIVE
@@ -49,9 +49,7 @@ class SettingsService:
         self.lock = threading.Lock()
 
     def _adb(self) -> AdbClient:
-        return self.adb_factory(
-            serial=resolve_serial(self.serial, wait_seconds=CONNECT_WAIT_S, poll_seconds=CONNECT_POLL_S)
-        )
+        return self.adb_factory(serial=resolve_serial_ready(self.serial))
 
     @staticmethod
     def _output(proc) -> str:

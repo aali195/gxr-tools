@@ -359,18 +359,317 @@ async function jget(url) {
     throw new Error("offline report: unsupported request " + url);
   }
   const r = await fetch(url);
-  if (!r.ok) throw new Error(await apiError(r));
+  if (!r.ok) {
+    const message = await apiError(r);
+    noteDeviceError(message);
+    throw new Error(message);
+  }
   return r.json();
 }
 async function jpost(url, body) {
   if (OFFLINE) throw new Error("This is an offline report.");
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "X-GXR-Profiler-Token": API_TOKEN }, body: JSON.stringify(body || {}) });
-  if (!r.ok) throw new Error(await apiError(r));
+  if (!r.ok) {
+    const message = await apiError(r);
+    noteDeviceError(message);
+    throw new Error(message);
+  }
   return r.json();
 }
 async function jdel(url) {
   if (OFFLINE) throw new Error("This is an offline report.");
   const r = await fetch(url, { method: "DELETE", headers: { "X-GXR-Profiler-Token": API_TOKEN } });
-  if (!r.ok) throw new Error((await apiError(r)).slice(0, 200));
+  if (!r.ok) {
+    const message = (await apiError(r)).slice(0, 200);
+    noteDeviceError(message);
+    throw new Error(message);
+  }
   return r.json().catch(() => ({}));
+}
+
+// ---- device connection -----------------------------------------------------
+const DEVICE_ERROR_RE = /no adb device|adb executable not found|adb timed out|multiple adb devices|adb device .* is not ready|device offline|device unauthorized|connection refused/i;
+const deviceUiState = {
+  connected: false,
+  checked: false,
+  checking: false,
+  serial: "",
+  adb: "adb",
+  error: "",
+  modalFocus: null,
+};
+
+function noteDeviceError(message) {
+  if (OFFLINE) return;
+  const text = String(message || "");
+  if (!DEVICE_ERROR_RE.test(text)) return;
+  deviceUiState.connected = false;
+  deviceUiState.checked = true;
+  deviceUiState.error = text;
+  renderDeviceBanner();
+}
+
+function deviceStored(name, fallback) {
+  try {
+    const value = localStorage.getItem("gxr-profiler.device." + name);
+    return value == null ? fallback : value;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function deviceStore(name, value) {
+  try {
+    localStorage.setItem("gxr-profiler.device." + name, String(value));
+  } catch (e) {}
+}
+
+function deviceApplyStatus(data) {
+  deviceUiState.checked = true;
+  deviceUiState.connected = !!(data && data.connected);
+  deviceUiState.serial = (data && data.serial) || "";
+  deviceUiState.adb = (data && data.adb) || "adb";
+  deviceUiState.error = (data && data.error) || "";
+  renderDeviceBanner();
+  if (deviceUiState.connected) deviceCloseModal();
+}
+
+function renderDeviceBanner() {
+  const banner = document.getElementById("device-banner");
+  if (!banner) return;
+  if (OFFLINE) {
+    banner.hidden = true;
+    return;
+  }
+  const message = banner.querySelector(".device-banner-message");
+  const button = document.getElementById("device-connect-btn");
+  if (deviceUiState.connected) {
+    banner.hidden = true;
+    return;
+  }
+  banner.hidden = !deviceUiState.checked && !deviceUiState.error;
+  if (message) {
+    message.textContent = deviceUiState.error || "No headset is connected over ADB.";
+  }
+  if (button) {
+    button.textContent = "Connect headset";
+    button.disabled = deviceUiState.checking;
+  }
+}
+
+async function refreshDeviceStatus(options) {
+  if (OFFLINE) return null;
+  const opts = options || {};
+  if (deviceUiState.checking) return null;
+  deviceUiState.checking = true;
+  const button = document.getElementById("device-connect-btn");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Checking...";
+  }
+  try {
+    const data = await jget("/api/device/status");
+    deviceApplyStatus(data);
+  } catch (e) {
+    deviceUiState.checked = true;
+    deviceUiState.connected = false;
+    deviceUiState.error = e.message || String(e);
+    renderDeviceBanner();
+    if (!opts.silent) {
+      showToast({ title: "Could not check ADB", message: deviceUiState.error, type: "warning" });
+    }
+  } finally {
+    deviceUiState.checking = false;
+    renderDeviceBanner();
+  }
+  return deviceUiState;
+}
+
+function deviceCloseModal() {
+  const node = document.getElementById("device-connect-modal");
+  if (!node) return;
+  node.remove();
+  const focus = deviceUiState.modalFocus;
+  deviceUiState.modalFocus = null;
+  if (focus && focus.isConnected) focus.focus();
+}
+
+function deviceOpenModal() {
+  if (OFFLINE || !document.body) return;
+  deviceCloseModal();
+  deviceUiState.modalFocus = document.activeElement;
+  const backdrop = el("div", "device-modal-backdrop");
+  backdrop.id = "device-connect-modal";
+  const card = el("div", "device-modal-card");
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-modal", "true");
+  card.setAttribute("aria-label", "Connect headset");
+  card.tabIndex = -1;
+  backdrop.appendChild(card);
+  backdrop.onclick = event => { if (event.target === backdrop) deviceCloseModal(); };
+  backdrop.addEventListener("keydown", event => { if (event.key === "Escape") deviceCloseModal(); });
+  document.body.appendChild(backdrop);
+
+  const head = el("div", "device-modal-head");
+  head.appendChild(el("h3", null, "Connect headset"));
+  const close = el("button", "toolbtn", "×");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close");
+  close.onclick = deviceCloseModal;
+  head.appendChild(close);
+  card.appendChild(head);
+  card.appendChild(el("p", "muted cardnote",
+    "On the headset, open Settings > System > Developer options > Wireless debugging. " +
+    "Enter the IP address and port shown there. If this PC has not been paired yet, open " +
+    "Pair device with pairing code and use that port and code. Accept any Allow debugging prompt on the headset."));
+
+  const form = el("div", "device-form");
+  const makeField = (labelText, type, value, placeholder) => {
+    const field = el("label", "device-field");
+    field.appendChild(textEl("span", null, labelText));
+    const input = document.createElement("input");
+    input.className = "device-input";
+    input.type = type;
+    input.autocomplete = "off";
+    input.placeholder = placeholder || "";
+    input.value = value == null ? "" : String(value);
+    field.appendChild(input);
+    form.appendChild(field);
+    return input;
+  };
+  const hostInput = makeField("IP address", "text", deviceStored("host", ""), "192.168.1.50");
+  const portInput = makeField("Connection port", "number", deviceStored("port", ""), "e.g. 37421");
+  portInput.min = "1";
+  portInput.max = "65535";
+  const pairPortInput = makeField("Pairing port (optional)", "number", "", "e.g. 41234");
+  pairPortInput.min = "1";
+  pairPortInput.max = "65535";
+  const codeInput = makeField("Pairing code (optional)", "text", "", "6-digit code");
+  card.appendChild(form);
+
+  const command = el("pre", "device-command");
+  card.appendChild(command);
+  const error = textEl("div", "device-error", "");
+  error.hidden = true;
+  card.appendChild(error);
+
+  const actions = el("div", "device-modal-actions");
+  const cancel = el("button", "toolbtn", "Cancel");
+  cancel.type = "button";
+  cancel.onclick = deviceCloseModal;
+  const submit = el("button", "primary", "Connect");
+  submit.type = "button";
+  actions.appendChild(cancel);
+  actions.appendChild(submit);
+  card.appendChild(actions);
+
+  const updatePreview = () => {
+    let exe = deviceUiState.adb || "adb";
+    if (/\s/.test(exe)) exe = '"' + exe + '"';
+    const host = hostInput.value.trim();
+    const commandHost = host.includes(":") && !host.startsWith("[") ? "[" + host + "]" : host;
+    const port = portInput.value.trim();
+    const pairPort = pairPortInput.value.trim();
+    const code = codeInput.value.trim();
+    const lines = [];
+    if (pairPort || code) {
+      lines.push(exe + " pair " + (commandHost || "<ip>") + ":" + (pairPort || "<pair-port>") + " " + (code || "<code>"));
+    }
+    lines.push(exe + " connect " + (commandHost || "<ip>") + ":" + (port || "<port>"));
+    command.textContent = lines.join("\n");
+    submit.textContent = (pairPort || code) ? "Pair & connect" : "Connect";
+  };
+  [hostInput, portInput, pairPortInput, codeInput].forEach(input => {
+    input.addEventListener("input", () => {
+      error.hidden = true;
+      updatePreview();
+    });
+    input.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        submit.click();
+      }
+    });
+  });
+  updatePreview();
+
+  submit.onclick = async () => {
+    const host = hostInput.value.trim();
+    const port = Number(portInput.value);
+    const pairPortText = pairPortInput.value.trim();
+    const code = codeInput.value.trim();
+    if (!host) {
+      error.textContent = "Enter the headset IP address.";
+      error.hidden = false;
+      hostInput.focus();
+      return;
+    }
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      error.textContent = "Enter the connection port shown in Wireless debugging.";
+      error.hidden = false;
+      portInput.focus();
+      return;
+    }
+    if (!!pairPortText !== !!code) {
+      error.textContent = "Enter both the pairing port and the pairing code, or leave both blank.";
+      error.hidden = false;
+      (pairPortText ? codeInput : pairPortInput).focus();
+      return;
+    }
+    const body = { host, port };
+    if (pairPortText) {
+      const pairPort = Number(pairPortText);
+      if (!Number.isInteger(pairPort) || pairPort < 1 || pairPort > 65535) {
+        error.textContent = "Enter a valid pairing port.";
+        error.hidden = false;
+        pairPortInput.focus();
+        return;
+      }
+      body.pair_port = pairPort;
+      body.pairing_code = code;
+    }
+    error.hidden = true;
+    submit.disabled = true;
+    cancel.disabled = true;
+    close.disabled = true;
+    submit.textContent = "Connecting...";
+    try {
+      const result = await jpost("/api/device/connect", body);
+      deviceStore("host", host);
+      deviceStore("port", port);
+      deviceApplyStatus(result.status || { connected: true, serial: result.serial });
+      deviceCloseModal();
+      showToast({
+        title: "Headset connected",
+        message: result.serial || (host + ":" + port),
+        type: "success",
+      });
+    } catch (e) {
+      error.textContent = e.message || String(e);
+      error.hidden = false;
+    } finally {
+      submit.disabled = false;
+      cancel.disabled = false;
+      close.disabled = false;
+      updatePreview();
+    }
+  };
+
+  card.focus();
+  setTimeout(() => hostInput.focus(), 0);
+}
+
+function initDeviceConnection() {
+  if (OFFLINE) return;
+  const button = document.getElementById("device-connect-btn");
+  if (!button) return;
+  button.onclick = async () => {
+    const status = await refreshDeviceStatus();
+    if (status && status.connected) {
+      showToast({ title: "Headset connected", message: status.serial || "", type: "success" });
+      return;
+    }
+    deviceOpenModal();
+  };
+  refreshDeviceStatus({ silent: true });
 }

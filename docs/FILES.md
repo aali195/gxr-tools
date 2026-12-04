@@ -12,10 +12,12 @@ enabling **Root** allows the same operations on system paths.
 ## Quick start
 
 1. Connect the headset over ADB and open **GXR Manager > Files**.
-2. Start at `/sdcard/` or type another absolute path.
-3. Use **Download** on a file, or **Upload** to add files to the current folder.
-4. Select rows with the checkboxes to enable **Rename**, **Move** and **Delete**.
-5. Enable **Root: off** only when you need paths outside shared storage.
+2. Press **Load files**. The tab does not call ADB until you ask it to; the first load retries if
+   the headset's adb connection is still starting.
+3. Start at `/sdcard/` or type another absolute path.
+4. Use **Download** on a file, or **Upload** to add files to the current folder.
+5. Select rows with the checkboxes to enable **Rename**, **Move** and **Delete**.
+6. Enable **Root: off** only when you need paths outside shared storage.
 
 ## Navigation
 

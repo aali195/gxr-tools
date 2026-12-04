@@ -12,7 +12,7 @@ import uuid
 from collections.abc import Callable
 from pathlib import Path
 
-from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.paths import default_reports_dir, runtime_dir
 
 from ..core.file_entries import entry_to_dict, parse_ls_listing
@@ -96,7 +96,7 @@ class FilesService:
             self._download_tickets.clear()
 
     def _adb(self) -> AdbClient:
-        return self.adb_factory(serial=resolve_serial(self.serial))
+        return self.adb_factory(serial=resolve_serial_ready(self.serial))
 
     def _ensure_idle(self) -> None:
         if self.busy_check and self.busy_check():

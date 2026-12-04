@@ -153,6 +153,107 @@ def test_resolve_serial_fails_fast_for_non_retryable_cases(monkeypatch):
     assert clock.now == 0.0
 
 
+def test_resolve_serial_ready_uses_shared_window(monkeypatch):
+    from gxr_tools.core import adb
+
+    calls = []
+
+    def fake_resolve(serial, **kwargs):
+        calls.append((serial, kwargs))
+        return "fake"
+
+    monkeypatch.setattr(adb, "resolve_serial", fake_resolve)
+    assert adb.resolve_serial_ready("wanted") == "fake"
+    assert calls == [("wanted", {"wait_seconds": adb.CONNECT_WAIT_S, "poll_seconds": adb.CONNECT_POLL_S})]
+
+
+def test_adb_address_validates_host_and_port():
+    from gxr_tools.core import adb
+
+    assert adb.adb_address("192.168.1.5", 5555) == "192.168.1.5:5555"
+    assert adb.adb_address("fe80::1", "5555") == "[fe80::1]:5555"
+    with pytest.raises(adb.AdbError, match="IP address"):
+        adb.adb_address("", 5555)
+    with pytest.raises(adb.AdbError, match="IP address or hostname"):
+        adb.adb_address("host;rm", 5555)
+    with pytest.raises(adb.AdbError, match="without a port"):
+        adb.adb_address("192.168.1.5:5555", 5555)
+    with pytest.raises(adb.AdbError, match="IP address or hostname"):
+        adb.adb_address("-option", 5555)
+    with pytest.raises(adb.AdbError, match="brackets only for IPv6"):
+        adb.adb_address("[192.168.1.5]", 5555)
+    with pytest.raises(adb.AdbError, match="port"):
+        adb.adb_address("192.168.1.5", 0)
+
+
+def test_device_status_reports_ready_and_missing_devices(monkeypatch):
+    from gxr_tools.core import adb
+
+    monkeypatch.setattr(adb, "resolve_adb_executable", lambda: "adb")
+    monkeypatch.setattr(adb, "adb_executable_found", lambda exe=None: True)
+    monkeypatch.setattr(
+        adb,
+        "devices_detailed",
+        lambda timeout=5.0: [{"serial": "192.168.0.2:5555", "state": "device", "model": "SM-I610", "device": "xrvst2"}],
+    )
+    status = adb.device_status()
+    assert status["connected"] is True
+    assert status["serial"] == "192.168.0.2:5555"
+    assert status["model"] == "SM-I610"
+
+    monkeypatch.setattr(
+        adb,
+        "devices_detailed",
+        lambda timeout=5.0: [{"serial": "192.168.0.2:5555", "state": "offline"}],
+    )
+    status = adb.device_status()
+    assert status["connected"] is False
+    assert "no adb device" in status["error"]
+
+
+def test_adb_connect_waits_for_ready_and_surfaces_failures(monkeypatch):
+    from types import SimpleNamespace
+
+    from gxr_tools.core import adb
+
+    calls = []
+
+    def fake_run(args, timeout=adb.ADB_COMMAND_TIMEOUT_S):
+        calls.append((args, timeout))
+        return SimpleNamespace(stdout="connected to 192.168.0.2:5555", stderr="", returncode=0)
+
+    monkeypatch.setattr(adb, "_run_global", fake_run)
+    monkeypatch.setattr(adb, "resolve_serial", lambda serial=None, **kwargs: "192.168.0.2:5555")
+    result = adb.adb_connect("192.168.0.2", 5555)
+    assert result["serial"] == "192.168.0.2:5555"
+    assert calls[0][0] == ["connect", "192.168.0.2:5555"]
+
+    monkeypatch.setattr(
+        adb,
+        "_run_global",
+        lambda args, timeout=adb.ADB_COMMAND_TIMEOUT_S: SimpleNamespace(
+            stdout="failed to connect to '192.168.0.2:5555': No route to host",
+            stderr="",
+            returncode=1,
+        ),
+    )
+    with pytest.raises(adb.AdbError, match="failed to connect"):
+        adb.adb_connect("192.168.0.2", 5555)
+
+
+def test_adb_pair_redacts_the_pairing_code(monkeypatch):
+    from gxr_tools.core import adb
+
+    def fake_run(args, timeout=adb.ADB_COMMAND_TIMEOUT_S):
+        raise adb.AdbError("adb timed out: adb pair 192.168.1.5:41234 123456")
+
+    monkeypatch.setattr(adb, "_run_global", fake_run)
+    with pytest.raises(adb.AdbError) as exc:
+        adb.adb_pair("192.168.1.5", 41234, "123456")
+    assert "123456" not in str(exc.value)
+    assert "<redacted>" in str(exc.value)
+
+
 def test_calibration_parsers():
     from gxr_tools.core.device.calibration import parse_cpm_ipd, parse_ipd_textproto
 

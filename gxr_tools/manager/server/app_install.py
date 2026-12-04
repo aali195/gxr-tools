@@ -14,7 +14,7 @@ import zipfile
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 
-from gxr_tools.core.adb import AdbClient, RealAdb, resolve_serial
+from gxr_tools.core.adb import AdbClient, RealAdb, resolve_serial_ready
 from gxr_tools.core.paths import default_reports_dir, ensure_writable_dir, runtime_dir
 
 from ..core.apk import read_apk_metadata, read_xapk_manifest
@@ -71,7 +71,7 @@ class InstallManager(InstallPlanMixin, InstallJobMixin):
         self._job: dict | None = None
 
     def _adb(self) -> AdbClient:
-        return self.adb_factory(serial=resolve_serial(self.serial))
+        return self.adb_factory(serial=resolve_serial_ready(self.serial))
 
     @property
     def upload_dir(self) -> Path:

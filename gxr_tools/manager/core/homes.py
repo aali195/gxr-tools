@@ -27,14 +27,7 @@ from functools import wraps
 from pathlib import Path
 from urllib.parse import urlencode
 
-from gxr_tools.core.adb import (
-    CONNECT_POLL_S,
-    CONNECT_WAIT_S,
-    AdbClient,
-    AdbError,
-    RealAdb,
-    resolve_serial,
-)
+from gxr_tools.core.adb import AdbClient, AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.device.root import root_info
 from gxr_tools.core.paths import default_reports_dir, ensure_writable_dir, runtime_dir
 
@@ -309,13 +302,7 @@ class HomesService:
 
     # ------------------------------------------------------------------ ADB
     def _adb(self) -> AdbClient:
-        return self.adb_factory(
-            serial=resolve_serial(
-                self.serial,
-                wait_seconds=CONNECT_WAIT_S,
-                poll_seconds=CONNECT_POLL_S,
-            )
-        )
+        return self.adb_factory(serial=resolve_serial_ready(self.serial))
 
     def _shell(self, script: str, timeout: float = 25.0) -> str:
         try:

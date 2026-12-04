@@ -38,7 +38,10 @@ device-changing actions in Apps, Installer and Settings while the profiler recor
 red banner while the profiler is recording.
 
 Both apps use ADB independently. The manager handles device-changing actions; the profiler only reads
-telemetry, so they can run together safely.
+telemetry, so they can run together safely. When no device is ready, both apps show a **Connect
+headset** banner. It accepts the Wireless debugging IP/port and optional pairing port/code, then runs
+`adb connect` (or `adb pair` first). The banner checks once at startup and when clicked; it does not
+poll.
 
 If you move one executable elsewhere, set `GXR_STATE_DIR` to a shared folder for both processes so
 the recording lock still works.

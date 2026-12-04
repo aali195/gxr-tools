@@ -2657,6 +2657,7 @@ function applyCollapseToDom() {
 
 async function init() {
   applySidebar();
+  initDeviceConnection();
   initFind();
   SPEC = await jget("/api/spec");
   if (OFFLINE && OFFLINE.pins) {

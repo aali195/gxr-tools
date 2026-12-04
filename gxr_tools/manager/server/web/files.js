@@ -52,16 +52,11 @@ function filesSelectedEntries() {
   return entries.filter(entry => filesState.selected.has(entry.path));
 }
 
-function filesEnsureLoaded() {
-  if (filesState.pendingHistoryPath) {
-    const pending = filesState.pendingHistoryPath;
-    filesState.pendingHistoryPath = null;
-    filesLoad(pending, { fromHistory: true });
-    return;
-  }
-  if (filesState.loading || filesState.error) return;
-  if (filesState.data && filesState.data.path === filesState.path) return;
-  filesLoad(filesState.path);
+function filesLoadPendingHistory() {
+  if (!filesState.pendingHistoryPath) return;
+  const pending = filesState.pendingHistoryPath;
+  filesState.pendingHistoryPath = null;
+  filesLoad(pending, { fromHistory: true });
 }
 
 async function filesLoad(path, options) {
@@ -141,6 +136,18 @@ function filesHeaderCard() {
   copy.appendChild(el("p", "muted cardnote", "Browse, download and manage files on the headset. Writes outside shared storage require root access."));
   head.appendChild(copy);
   card.appendChild(head);
+  return card;
+}
+
+function filesLoadCard() {
+  const card = el("section", "card");
+  card.appendChild(el("h3", null, "Load files"));
+  card.appendChild(el("p", "muted cardnote", "Connect the headset over ADB, then load the current folder. This is a read-only snapshot until you choose an action."));
+  const load = el("button", "primary", filesState.loading ? "Loading..." : "Load files");
+  load.type = "button";
+  load.disabled = filesState.loading;
+  load.onclick = () => filesLoad(filesState.path);
+  card.appendChild(load);
   return card;
 }
 
@@ -421,11 +428,16 @@ function renderFilesTool(host) {
   host.appendChild(filesHeaderCard());
   if (filesState.root) host.appendChild(filesRootBanner());
   if (filesState.error) host.appendChild(filesErrorCard());
+  if (!filesState.data && !filesState.error) {
+    host.appendChild(filesLoadCard());
+    filesLoadPendingHistory();
+    return;
+  }
   host.appendChild(filesPathCard());
   if (filesState.uploads.length) host.appendChild(filesUploadsCard());
   if (filesState.downloads.length) host.appendChild(filesDownloadsCard());
   host.appendChild(filesTableCard());
-  filesEnsureLoaded();
+  filesLoadPendingHistory();
 }
 
 function filesModal(title, message) {

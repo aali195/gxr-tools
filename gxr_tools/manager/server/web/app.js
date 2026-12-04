@@ -165,6 +165,7 @@ async function refreshRecordingStatus() {
 }
 
 renderToolsView();
+initDeviceConnection();
 refreshDebugStatus();
 refreshRecordingStatus();
 setInterval(refreshRecordingStatus, 2000);

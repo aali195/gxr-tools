@@ -8,7 +8,10 @@ client for explicit, confirmed package-manager actions.
 
 from __future__ import annotations
 
+import ipaddress
 import os
+import re
+import shutil
 import subprocess
 import time
 from dataclasses import dataclass, field
@@ -22,6 +25,24 @@ _NO_WINDOW = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 CONNECT_WAIT_S = 30.0
 CONNECT_POLL_S = 5.0
 DEVICE_LIST_TIMEOUT_S = 5.0
+ADB_COMMAND_TIMEOUT_S = 60.0
+
+_HOSTNAME_RE = re.compile(r"^(?!-)[A-Za-z0-9._-]{1,253}$")
+_PAIR_CODE_RE = re.compile(r"^[A-Za-z0-9]{4,32}$")
+_ADB_FAILURE_MARKERS = (
+    "failed",
+    "cannot",
+    "can't",
+    "unable",
+    "error",
+    "refused",
+    "no route",
+    "not found",
+    "timed out",
+    "unknown host",
+    "authentication",
+    "wrong password",
+)
 
 
 class AdbError(RuntimeError):
@@ -79,7 +100,7 @@ class RealAdb:
                 creationflags=_NO_WINDOW,
             )
         except FileNotFoundError as exc:
-            raise AdbError("adb executable not found (set ADB or place adb.exe next to gxr-profiler.exe)") from exc
+            raise AdbError("adb executable not found (set ADB or place adb.exe next to the app executable)") from exc
         except subprocess.TimeoutExpired as exc:
             raise AdbError(f"adb timed out: {' '.join(cmd)}") from exc
 
@@ -235,3 +256,156 @@ def resolve_serial(
         if remaining <= 0:
             raise last_error
         time.sleep(min(interval, remaining))
+
+
+def resolve_serial_ready(serial: str | None) -> str:
+    """Resolve a serial using the shared wireless-reconnect retry window."""
+    return resolve_serial(serial, wait_seconds=CONNECT_WAIT_S, poll_seconds=CONNECT_POLL_S)
+
+
+def _normalize_host(host: str) -> str:
+    value = (host or "").strip()
+    if not value:
+        raise AdbError("enter the headset IP address")
+    if len(value) > 255 or value.startswith("-"):
+        raise AdbError("the headset address must be an IP address or hostname")
+    bracketed = value.startswith("[") and value.endswith("]")
+    candidate = value[1:-1] if bracketed else value
+    if not candidate:
+        raise AdbError("the headset address must be an IP address or hostname")
+    try:
+        parsed = ipaddress.ip_address(candidate)
+    except ValueError:
+        if ":" in candidate:
+            raise AdbError("enter the headset address without a port") from None
+        if not _HOSTNAME_RE.fullmatch(candidate):
+            raise AdbError("the headset address must be an IP address or hostname") from None
+    else:
+        if bracketed and parsed.version != 6:
+            raise AdbError("use brackets only for IPv6 addresses")
+    return value
+
+
+def _normalize_port(port: int | str) -> int:
+    try:
+        value = int(port)
+    except (TypeError, ValueError) as exc:
+        raise AdbError("enter a numeric port") from exc
+    if not 1 <= value <= 65535:
+        raise AdbError("the port must be between 1 and 65535")
+    return value
+
+
+def adb_address(host: str, port: int | str) -> str:
+    """Build a validated ``host:port`` target for adb connect/pair."""
+    host_value = _normalize_host(host)
+    port_value = _normalize_port(port)
+    if ":" in host_value and not host_value.startswith("["):
+        return f"[{host_value}]:{port_value}"
+    return f"{host_value}:{port_value}"
+
+
+def _output(proc: subprocess.CompletedProcess) -> str:
+    parts = [(proc.stdout or "").strip(), (proc.stderr or "").strip()]
+    return "\n".join(part for part in parts if part)
+
+
+def _command_failed(proc: subprocess.CompletedProcess, output: str) -> bool:
+    if proc.returncode != 0:
+        return True
+    low = (output or "").lower()
+    return any(marker in low for marker in _ADB_FAILURE_MARKERS)
+
+
+def _run_global(args: list[str], timeout: float = ADB_COMMAND_TIMEOUT_S) -> subprocess.CompletedProcess:
+    return _adhoc(None).run(args, timeout=timeout)
+
+
+def adb_pair(host: str, port: int | str, code: str) -> dict:
+    """Pair this PC with a headset using the pairing port and code."""
+    address = adb_address(host, port)
+    pairing_code = (code or "").strip()
+    if not _PAIR_CODE_RE.fullmatch(pairing_code):
+        raise AdbError("enter the pairing code shown on the headset")
+    try:
+        proc = _run_global(["pair", address, pairing_code], timeout=ADB_COMMAND_TIMEOUT_S)
+    except AdbError as exc:
+        message = str(exc).replace(pairing_code, "<redacted>")
+        raise AdbError(message) from exc
+    output = _output(proc)
+    safe_output = output.replace(pairing_code, "<redacted>") if output else output
+    if _command_failed(proc, output):
+        raise AdbError(safe_output or f"could not pair with {address}")
+    return {"address": address, "output": safe_output}
+
+
+def adb_connect(
+    host: str,
+    port: int | str,
+    *,
+    serial: str | None = None,
+    wait_seconds: float = CONNECT_WAIT_S,
+    poll_seconds: float = CONNECT_POLL_S,
+) -> dict:
+    """Connect over TCP, then wait until adb reports the device as ready."""
+    address = adb_address(host, port)
+    proc = _run_global(["connect", address], timeout=ADB_COMMAND_TIMEOUT_S)
+    output = _output(proc)
+    if _command_failed(proc, output):
+        raise AdbError(output or f"could not connect to {address}")
+    try:
+        ready = resolve_serial(serial, wait_seconds=wait_seconds, poll_seconds=poll_seconds)
+    except AdbError as exc:
+        message = f"{output}\n{exc}" if output else str(exc)
+        raise AdbError(message) from exc
+    return {"address": address, "serial": ready, "output": output}
+
+
+def adb_executable_found(exe: str | None = None) -> bool:
+    path = exe or resolve_adb_executable()
+    if Path(path).is_file():
+        return True
+    return shutil.which(path) is not None
+
+
+def device_status(serial: str | None = None, timeout: float = DEVICE_LIST_TIMEOUT_S) -> dict:
+    """Return a fast, non-retrying snapshot of the current ADB connection."""
+    exe = resolve_adb_executable()
+    found = adb_executable_found(exe)
+    base = {
+        "connected": False,
+        "serial": "",
+        "device": "",
+        "model": "",
+        "devices": [],
+        "adb": exe,
+        "adb_found": found,
+        "error": "",
+    }
+    try:
+        devices = devices_detailed(timeout=timeout)
+    except Exception as exc:
+        return {**base, "error": str(exc)}
+    base["devices"] = devices
+    ready = [device for device in devices if device.get("state") == "device"]
+    if not ready:
+        found_devices = ", ".join(f"{d['serial']}({d['state']})" for d in devices) or "none"
+        return {**base, "error": f"no adb device in 'device' state (found: {found_devices})"}
+
+    requested = serial or os.environ.get("ANDROID_SERIAL")
+    if requested:
+        selected = next((device for device in ready if device["serial"] == requested), None)
+        if selected is None:
+            return {**base, "error": f"adb device {requested} is not ready"}
+    else:
+        try:
+            selected = next(device for device in ready if device["serial"] == _select_ready_serial(ready))
+        except AdbError as exc:
+            return {**base, "error": str(exc)}
+    return {
+        **base,
+        "connected": True,
+        "serial": selected["serial"],
+        "device": selected.get("device", ""),
+        "model": selected.get("model", ""),
+    }

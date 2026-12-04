@@ -37,6 +37,10 @@
     </aside>
     <button class="sidebar-edge" id="btn-sidebar" type="button" aria-controls="sidebar" aria-expanded="true" aria-label="Hide run list" title="Hide run list">‹</button>
     <main>
+      <div id="device-banner" class="device-banner" hidden>
+        <span class="device-banner-message">No headset is connected over ADB.</span>
+        <button class="toolbtn" id="device-connect-btn" type="button">Connect headset</button>
+      </div>
       <div class="tabs" id="tabs">
         <button class="tab active" data-tab="live">Record</button>
         <button class="tab" data-tab="run">Run</button>

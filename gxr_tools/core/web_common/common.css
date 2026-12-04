@@ -48,6 +48,42 @@ button.primary { margin-top: 14px; padding: 9px 18px; border: 0; border-radius: 
   background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
 button.danger { background: var(--bad); }
 .muted { color: var(--dim); }
+.device-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 12px 0 0; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid #3a4a5f; background: #182230; color: #c9d1d9;
+  font-size: var(--fs-sm); line-height: 1.4;
+}
+.device-banner[hidden] { display: none; }
+.device-banner-message { min-width: 0; overflow-wrap: anywhere; }
+.device-banner .toolbtn { flex: none; }
+.device-modal-backdrop {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(0, 0, 0, .62);
+}
+.device-modal-card {
+  width: min(560px, 100%); max-height: 90vh; overflow: auto; padding: 20px 22px;
+  border-radius: 12px; border: 1px solid #2a3442; background: var(--panel); color: var(--fg);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+}
+.device-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.device-modal-head h3 { margin: 0; font-size: var(--fs-lg); }
+.device-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.device-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.device-field span { color: var(--dim); font-size: var(--fs-sm); }
+.device-input {
+  width: 100%; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--panel2); color: var(--fg); font-size: var(--fs-base);
+}
+.device-command {
+  margin: 12px 0 0; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: #0d1117; color: #9fd0ff; font-size: var(--fs-sm);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.device-error { margin: 10px 0 0; color: #ffb3a0; font-size: var(--fs-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
+.device-error[hidden] { display: none; }
+.device-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.device-modal-actions .primary { margin-top: 0; }
 .prochead-label { display: block; }
 .sortarrow { margin-left: 3px; color: #9fd0ff; font-size: var(--fs-xs); }
 .procunit { display: block; color: var(--dim); font-size: var(--fs-xs); font-weight: 400; line-height: 1.25; }
