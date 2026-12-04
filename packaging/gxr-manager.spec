@@ -9,6 +9,7 @@ ROOT = Path(SPECPATH).parent  # noqa: F821
 
 datas = [
     (str(ROOT / "gxr_tools" / "manager" / "server" / "web"), "gxr_tools/manager/server/web"),
+    (str(ROOT / "gxr_tools" / "manager" / "samples"), "gxr_tools/manager/samples"),
     (str(ROOT / "gxr_tools" / "core" / "web_common"), "gxr_tools/core/web_common"),
 ]
 
@@ -17,9 +18,14 @@ hiddenimports = [
     "webview",
     "webview.platforms.winforms",
     "webview.platforms.edgechromium",
+    "cryptography",
+    "gxr_tools.home_creator.artifact",
+    "gxr_tools.home_creator.manifest",
+    "gxr_tools.home_creator.signing",
     *collect_submodules("uvicorn"),
     *collect_submodules("gxr_tools.core"),
     *collect_submodules("gxr_tools.manager"),
+    *collect_submodules("gxr_tools.home_creator.vendor"),
 ]
 
 a = Analysis(  # noqa: F821
@@ -30,7 +36,7 @@ a = Analysis(  # noqa: F821
     hiddenimports=hiddenimports,
     hookspath=[],
     runtime_hooks=[],
-    excludes=["plotly", "matplotlib", "scipy", "pytest", "coverage", "IPython", "jupyter"],
+    excludes=["plotly", "matplotlib", "scipy", "pytest", "coverage", "IPython", "jupyter", "PIL", "numpy"],
     noarchive=False,
 )
 

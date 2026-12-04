@@ -1,38 +1,89 @@
 # GXR Tools
 
-Two local Windows apps for a **Samsung Galaxy XR (SM-I610)** over wireless ADB:
+Three local Windows apps for a **Samsung Galaxy XR (SM-I610)**:
 
-| App | Executable | Use it to | Changes the headset? |
+| App | Executable | Use it to | Headset access |
 |---|---|---|---|
-| **GXR Profiler** | `gxr-profiler.exe` | Record a run, preview telemetry, compare runs and export HTML reports. | No |
-| **GXR Manager** | `gxr-manager.exe` | Collect Diagnostics, manage Apps, install packages and change Settings. | Only after explicit confirmation |
+| **GXR Profiler** | `gxr-profiler.exe` | Record runs, preview telemetry, compare runs and export HTML reports. | Read-only |
+| **GXR Manager** | `gxr-manager.exe` | Diagnostics, apps, installer, files, settings and home environments. | Only after confirmation |
+| **GXR Home Creator** | `gxr-home-creator.exe` | Build and preview signed `.gxrhome` panorama bundles. | None |
 
-Each app also ships a terminal build: `gxr-profiler-cli.exe` and `gxr-manager-cli.exe`.
+Each app also ships a terminal build: `gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
+`gxr-home-creator-cli.exe`.
 
-NOTE: Written with heavy LLM assistance - this grew in size way beyond what I originally had in mind.
+## Requirements
 
-Keep both executables in the same folder so the recording lock is shared. While GXR Profiler records,
-GXR Manager blocks every device-changing action.
+- Windows 10/11
+- `adb` on PATH, set via `ADB`, or placed next to the profiler/manager executable
+- Headset paired over wireless ADB
+- Microsoft Edge WebView2 runtime for the native windows
+- **No Python installation is needed for the packaged executables**
+
+## Quick start
+
+1. Download the executables from the GitHub releases.
+2. Pair and connect the headset:
+
+   ```powershell
+   adb pair <headset-ip:pair-port> <pairing-code>
+   adb connect <headset-ip:connect-port>
+   adb devices
+   ```
+
+3. Put the profiler and manager in the same writable folder so they share the recording lock.
+   The creator can sit anywhere; it never uses ADB.
+
+### Record a run
+
+1. Open **GXR Profiler**.
+2. On **Record**, set the duration and options, then press **Start recording**. **Preview headset**
+   reads a snapshot without saving a run.
+3. Open **Run** for results, or select runs in **Compare** to overlay them.
+4. Use **Export HTML** for a self-contained report.
+
+### Inspect or change the headset
+
+1. Open **GXR Manager**.
+2. Use **Diagnostics** after a crash or unexpected restart.
+3. Use **Apps**, **Installer**, **Files** and **Settings** for their respective tasks.
+4. Use **Homes** to import `.gxrhome` bundles, deploy/remove homes and open the picker.
+
+### Build a home
+
+1. Open **GXR Home Creator** and add a 2:1 panorama.
+2. Set the forward view, optional thumbnail and ambient audio.
+3. Build the `.gxrhome`, then import it in **GXR Manager > Homes**.
 
 ## Features
 
 ### GXR Profiler
 
-- Read-only 1 Hz recording over wireless ADB.
-- Thermal, CPU/GPU/NPU, fan, XR, display, battery, power rail, memory, storage, network, media/audio and controller telemetry.
+- Read-only 1 Hz recording with thermal, CPU/GPU/NPU, fan, XR, display, battery, power, memory,
+  storage, network, media/audio and controller telemetry.
 - Lightweight headset preview without saving a run.
-- Run and compare views with tables, overlaid graphs and per-process timelines, plus All/CPU/GPU/Extra section sub-tabs for graphs and tables.
-- Session-wide pinned metrics/processes plus lowest/highest-average highlighting.
+- Run and compare views with tables, overlaid graphs, process timelines and section sub-tabs.
+- Pinned metrics/processes and lowest/highest-average highlighting.
 - Self-contained HTML export with common Wi-Fi/device identifiers redacted.
-- Optional root extras for fan RPM/PWM, active panel, calibration, per-process disk I/O and app data/cache size.
+- Optional root extras for fan RPM/PWM, panel, calibration, per-process disk I/O and app data size.
 
 ### GXR Manager
 
-- **Diagnostics** - one-click crash, boot/rescue, Dropbox, exit-info and thermal snapshot; saves JSON + Markdown under `reports/debug/`.
-- **Apps** - list installed apps/system packages with sortable one-shot process CPU/RSS/GPU/threads, OOM and install-size columns; inspect metadata; disable, enable, remove for user 0, restore or fully uninstall after confirmation; apply Game Mode FPS/render-scale overrides on supported titles. Critical system packages are protected.
-- **Installer** - stage and install APK, OBB and XAPK files after a command review and confirmation. Groups split APKs by package, infers OBB targets, verifies installed packages and pushed files, and logs each install with file hashes.
-- **Files** - browse the headset, download and upload files, create folders, rename, move and delete. Optional root access covers system paths; critical paths stay protected and root deletes require typed confirmation.
-- **Settings** - grouped, reversible device settings: XR performance metrics, hands breakthrough, touch input, guardian/boundary controls, auto-spatialization, animation/transparency tweaks, testing-only performance policy, child-process, stay-awake and heads-up controls, plus Game Optimizing Service. Each row labels persistence and warns about burn-in, safety or untested behavior.
+- **Diagnostics** - crash, boot/rescue, Dropbox, exit-info and thermal snapshots.
+- **Apps** - inspect packages, run confirmed actions and apply Game Mode overrides.
+- **Installer** - stage and install APK, OBB and XAPK files after command review.
+- **Files** - browse, download, upload, rename, move and delete; optional root for system paths.
+- **Settings** - grouped, reversible device settings with persistence and safety notes.
+- **Homes** - list, import, deploy and remove custom homes; install or update exports from `homes/exports`; freeze the store refresh; open the picker.
+  Custom homes require root and are added alongside each other.
+
+### GXR Home Creator
+
+- Windowed editor plus standalone CLI for signed, data-only home APKs.
+- Panorama-first: 2:1 images, yaw, thumbnails and ambient OGG/Opus converted to 4-channel ambisonics.
+- 4K or 8K equirectangular output (Home's texture limit is 8192 wide).
+- Day/night variants and the Auto day/night picker theme.
+- Live three.js preview, audio waveform and picker card.
+- Produces a `.gxrhome` that GXR Manager imports; no ADB or stock assets.
 
 ## Screenshots
 
@@ -86,103 +137,85 @@ GXR Manager blocks every device-changing action.
 
 </details>
 
-## Requirements
+### GXR Home Creator
 
-- Windows 10/11
-- `adb` on PATH, set via `ADB`, or placed next to either executable (a `platform-tools` subfolder also works)
-- Headset paired over wireless ADB
-- Microsoft Edge WebView2 runtime for the native windows (included with current Win10/Win11)
-- **No Python installation is needed for the packaged `.exe` files**
-
-Building from source or running either CLI from Python requires Python 3.11+; see [development setup](docs/DEVELOPMENT.md).
-
-## Quick start
-
-1. Download the two GUI executables (`gxr-profiler.exe` and `gxr-manager.exe`) from the GitHub releases. The release also includes `gxr-profiler-cli.exe` and `gxr-manager-cli.exe`.
-2. Pair and connect the headset using the IP address and ports shown in its wireless-debugging settings:
-
-   ```powershell
-   adb pair <headset-ip:pair-port> <pairing-code>
-   adb connect <headset-ip:connect-port>
-   adb devices
-   ```
-
-3. Put both executables in the same writable folder. No `--serial` is needed once a single headset is paired.
-
-### Record a run
-
-1. Open **GXR Profiler**.
-2. On **Record**, set the duration and options, then press **Start recording**. **Preview headset** reads battery, thermal, power, Wi-Fi and fan-step values without saving a run.
-3. If wireless ADB is still reconnecting, the first Preview/Start waits and retries for up to 30 seconds before reporting an error.
-4. Open **Run** for results, or select runs in **Compare** to overlay them.
-5. Use **Export HTML** to save a self-contained report with no internet or Python required.
-
-### Inspect or change the headset
-
-1. Open **GXR Manager**.
-2. Use **Diagnostics** after a crash or unexpected restart.
-3. Use **Apps** to inspect, disable, remove, restore or uninstall packages, and to apply Game Mode overrides.
-4. Use **Installer** to stage APK/OBB/XAPK files, review the exact commands, then confirm.
-5. Use **Settings** to change reversible device settings.
-
-`runs/` and `reports/` are created next to the profiler executable. Manager logs and staging live
-next to the manager executable; keeping both together also shares the recording lock. Keep the folder
-writable, and do not share the raw `runs/` folder unless you have checked its contents; exported HTML
-redacts common network/device identifiers.
-
-The profiler UI uses port **8765** and the manager uses **8766** by default; each moves to the next
-free port if taken. Both can run at once, but the manager blocks device changes while the profiler is
-recording.
+![Home creator editor](docs/screenshots/creator/editor.png)
 
 ## Supported device
 
-**Samsung Galaxy XR (SM-I610) is the only tested and supported target.** Other Android XR devices may
-start, but Samsung-specific thermal, fan, panel and XR telemetry will largely be missing. Details:
+**Samsung Galaxy XR (SM-I610) is the only tested and supported target.** Other Android XR devices
+may start, but Samsung-specific telemetry and Home integration will largely be missing. Details:
 [device support](docs/PROFILER.md#device-support).
-
-## Build & releases
-
-GXR Tools releases contain four one-file Windows executables:
-
-- `gxr-profiler.exe` - profiler windowed GUI
-- `gxr-profiler-cli.exe` - profiler terminal/CLI build
-- `gxr-manager.exe` - manager windowed GUI
-- `gxr-manager-cli.exe` - manager terminal/CLI build
-
-The GUIs need `adb` and WebView2. They do not need Python. For source setup, architecture, tests,
-packaging and the GitHub release workflow, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
-
-## Documentation
-
-### GXR Profiler
-
-- [Profiler guide: capture, output, schema and safety](docs/PROFILER.md)
-- [CLI reference](docs/CLI.md#gxr-profiler-cli)
-- [Capture commands and polling cadence](docs/COMMANDS.md)
-- [Research & findings hub](docs/gxr-findings/README.md)
-
-### GXR Manager
-
-- [Manager guide](docs/MANAGER.md)
-- [Diagnostics guide](docs/DIAGNOSTICS.md)
-- [Apps, installer & services guide](docs/APPS.md)
-- [Files guide](docs/FILES.md)
-- [Settings guide](docs/SETTINGS.md)
-- [Hidden and experimental ADB settings](docs/HIDDEN_ADB_SETTINGS.md)
-
-### Shared
-
-- [Documentation home](docs/README.md)
-- [Development, tests and packaging](docs/DEVELOPMENT.md)
 
 ## Safety
 
 | App | Device access |
 |---|---|
-| **GXR Profiler** | Read-only. Recording, preview and report export use `cat`, `getprop`, `dumpsys`, `logcat` and `ps`. `--root` adds read-only `su -c` reads and may prompt. |
-| **GXR Manager** | Device-changing, but only after an explicit confirmation in the local UI and with the local API token. Actions are blocked while the profiler records and logged under `reports/apps/` and `reports/settings/`. |
+| **GXR Profiler** | Read-only. `--root` adds read-only `su -c` reads and may prompt. |
+| **GXR Manager** | Changes the headset only after explicit confirmation and with the local API token. Actions are blocked while the profiler records. |
+| **GXR Home Creator** | No device access. Builds files on the PC only. |
 
-Full details: [profiler safety & fair runs](docs/PROFILER.md#safety--fair-runs) and
-[manager device-change safety](docs/MANAGER.md#device-change-safety).
+The Homes tab only writes inside Samsung Home's private data and preferences; it never installs,
+uninstalls or modifies packages. Details:
+[profiler safety](docs/PROFILER.md#safety--fair-runs) and
+[manager safety](docs/MANAGER.md#device-change-safety).
 
-Exported HTML redacts Wi-Fi SSID/BSSID/IP and serial fields; raw run files keep the original values.
+## Documentation
+
+### GXR Profiler
+
+- [Profiler guide](docs/PROFILER.md)
+- [CLI reference](docs/CLI.md#gxr-profiler-cli)
+- [Capture commands](docs/COMMANDS.md)
+- [Research & findings](docs/gxr-findings/README.md)
+
+### GXR Manager
+
+- [Manager guide](docs/MANAGER.md)
+- [Diagnostics](docs/DIAGNOSTICS.md)
+- [Apps, installer & services](docs/APPS.md)
+- [Files](docs/FILES.md)
+- [Settings](docs/SETTINGS.md)
+- [Homes](docs/HOMES.md)
+- [Hidden and experimental ADB settings](docs/HIDDEN_ADB_SETTINGS.md)
+
+### GXR Home Creator
+
+- [Home creator guide](docs/HOME_CREATOR.md)
+
+### Shared
+
+- [Documentation home](docs/README.md)
+
+## Development and local data
+
+GXR Tools releases contain six one-file Windows executables:
+
+- `gxr-profiler.exe` / `gxr-profiler-cli.exe`
+- `gxr-manager.exe` / `gxr-manager-cli.exe`
+- `gxr-home-creator.exe` / `gxr-home-creator-cli.exe`
+
+Building from source requires Python 3.11+; see
+[development, tests and packaging](docs/DEVELOPMENT.md).
+
+`runs/` and `reports/` are created next to the profiler executable. Manager staging, backups and
+logs live next to the manager executable. The home creator uses `homes/` for keys, projects and
+exports. Keep these folders writable, and do not share raw runs without checking them; exported HTML
+redacts common network/device identifiers.
+
+The UIs use local ports **8765** (profiler), **8766** (manager) and **8768** (creator), moving to the
+next free port if taken. They can run at once; the manager blocks device changes while the profiler
+records.
+
+## Acknowledgements
+
+The Home environments feature builds on community reverse-engineering and testing:
+
+- [Adding custom home environments](https://www.reddit.com/r/Galaxy_XR/comments/1w90k6v/adding_custom_home_environments/) — documented Home's environment discovery and the installed-package slot format.
+- [galaxyxr-custom-home](https://github.com/booinspace/galaxyxr-custom-home) — demonstrated the custom-home deployment and recovery path.
+
+Thanks to both authors. GXR Tools generates its own assets and does not redistribute stock Samsung content.
+
+---
+
+Note: written with heavy LLM assistance; the project grew well beyond its original scope.

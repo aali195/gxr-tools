@@ -24,6 +24,11 @@ const appsInstallState = {
 const settingsState = {
   data: null, loaded: false, loading: false, error: "", busy: {},
 };
+const homesState = {
+  data: null, loaded: false, loading: false, error: "", busy: {},
+  exports: [],
+  homeImport: null,
+};
 let activeToolTab = "diagnostics";
 try {
   const savedToolTab = storedSetting("managerToolTab");

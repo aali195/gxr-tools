@@ -20,3 +20,9 @@ htmlcov/
 .idea/
 .vscode/
 /recording.json
+/homes/
+/build-*/
+/dist-*/
+/exports/
+/keys/
+*.gxrhome

@@ -21,7 +21,9 @@ from ..core.file_errors import FileOperationError
 from .apps import AppsService
 from .debug import DebugManager
 from .files import FilesService
-from .routers import apps, debug, files, recording, settings
+from .home_library import HomeLibraryService
+from .homes import HomesService
+from .routers import apps, debug, files, homes, recording, settings
 from .settings import SettingsService
 from .web_modules import MANAGER_JS_FILES
 
@@ -38,6 +40,7 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
         application.state.debug.shutdown()
         application.state.apps.install.cleanup()
         application.state.files.cleanup()
+        application.state.home_library.cleanup()
 
     app = FastAPI(title="GXR Manager", lifespan=lifespan)
     app.state.token = secrets.token_urlsafe(24)
@@ -48,11 +51,14 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
     app.state.settings = SettingsService(serial, busy_check=is_recording)
     app.state.debug = DebugManager(serial, os.path.join(default_reports_dir(), "debug"))
     app.state.files = FilesService(serial, busy_check=is_recording)
+    app.state.homes = HomesService(serial, busy_check=is_recording)
+    app.state.home_library = HomeLibraryService(app.state.homes)
 
     app.include_router(apps.router)
     app.include_router(settings.router)
     app.include_router(debug.router)
     app.include_router(files.router)
+    app.include_router(homes.router)
     app.include_router(recording.router)
     app.mount("/common", StaticFiles(directory=COMMON_DIR), name="common")
     app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
@@ -119,3 +125,4 @@ def run_ui(port: int = 8766, browser: bool = False, serial: str | None = None) -
         # The pywebview path does not run the uvicorn shutdown handler.
         app.state.apps.install.cleanup()
         app.state.files.cleanup()
+        app.state.home_library.cleanup()

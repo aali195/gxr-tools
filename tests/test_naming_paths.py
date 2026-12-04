@@ -45,6 +45,7 @@ def test_frozen_defaults_next_to_exe(monkeypatch, tmp_path):
 
 def test_source_defaults_use_cwd(monkeypatch, tmp_path):
     monkeypatch.delattr(sys, "frozen", raising=False)
+    monkeypatch.delenv("GXR_RUNTIME_DIR", raising=False)
     monkeypatch.chdir(tmp_path)
     assert paths.runtime_dir() == tmp_path
 

@@ -6,6 +6,7 @@ function toolDefinitions() {
     { id: "apps", label: "Apps", render: renderAppsTool },
     { id: "installer", label: "Installer", render: renderInstallerTool },
     { id: "files", label: "Files", render: renderFilesTool },
+    { id: "homes", label: "Homes", render: renderHomesTool },
     { id: "settings", label: "Settings", render: renderSettingsTool },
   ];
 }
@@ -36,6 +37,7 @@ function setToolTab(id) {
     appsState.detail = null;
   }
   if (id !== "diagnostics") stopDebugPolling();
+  if (id !== "homes") closeHomesConfirm();
   const bar = document.getElementById("tools-inner-tabs");
   if (bar) {
     bar.querySelectorAll(".innertab").forEach(btn => {

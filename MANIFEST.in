@@ -1,5 +1,5 @@
 include README.md
 include pyproject.toml
 recursive-include packaging *.py *.spec
-recursive-include gxr_profiler/server/web *
+recursive-include gxr_tools *.html *.js *.css *.png *.apk *.json *.md LICENSE*
 recursive-include tests *.py

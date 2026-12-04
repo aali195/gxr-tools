@@ -15,6 +15,9 @@ from pathlib import Path
 def runtime_dir() -> Path:
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
+    env = os.environ.get("GXR_RUNTIME_DIR")
+    if env:
+        return Path(env).expanduser().resolve()
     return Path.cwd()
 
 

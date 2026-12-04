@@ -99,5 +99,40 @@ class FileDeleteRequest(BaseModel):
     confirm: str = ""
 
 
+class HomeActionRequest(BaseModel):
+    confirm: bool = False
+    freeze: bool = True
+    open_picker: bool = True
+
+
+class HomeFreezeRequest(BaseModel):
+    enabled: bool
+    confirm: bool = False
+
+
+class HomePlanRequest(BaseModel):
+    action: str
+    freeze: bool = True
+    package: str = ""
+    environment: str = ""
+    thumbnail: str = ""
+
+
+class HomeRemoveRequest(BaseModel):
+    package: str
+    confirm: bool = False
+
+
+class HomeImportDeployRequest(BaseModel):
+    import_id: str
+    confirm: bool = False
+    freeze: bool = True
+    open_picker: bool = True
+
+
+class HomeExportRequest(BaseModel):
+    name: str
+
+
 class FileDownloadTicketRequest(BaseModel):
     path: str

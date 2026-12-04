@@ -11,6 +11,8 @@ from gxr_tools.core.recording_state import read_state
 from .apps import AppsService
 from .debug import DebugManager
 from .files import FilesService
+from .home_library import HomeLibraryService
+from .homes import HomesService
 from .settings import SettingsService
 
 
@@ -28,6 +30,14 @@ def get_debug_manager(request: Request) -> DebugManager:
 
 def get_files_service(request: Request) -> FilesService:
     return request.app.state.files
+
+
+def get_homes_service(request: Request) -> HomesService:
+    return request.app.state.homes
+
+
+def get_home_library_service(request: Request) -> HomeLibraryService:
+    return request.app.state.home_library
 
 
 def require_token(request: Request) -> None:
@@ -49,5 +59,7 @@ AppsDep = Annotated[AppsService, Depends(get_apps_service)]
 SettingsDep = Annotated[SettingsService, Depends(get_settings_service)]
 DebugDep = Annotated[DebugManager, Depends(get_debug_manager)]
 FilesDep = Annotated[FilesService, Depends(get_files_service)]
+HomesDep = Annotated[HomesService, Depends(get_homes_service)]
+HomeLibraryDep = Annotated[HomeLibraryService, Depends(get_home_library_service)]
 TokenDep = Annotated[None, Depends(require_token)]
 IdleDep = Annotated[None, Depends(require_idle)]

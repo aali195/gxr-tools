@@ -56,6 +56,7 @@ Thermal status 4 was only observed on the stock unit. See
 | [Process offenders](processes.md) | idle/active CPU, camera/perception cost, WiFi test client, YouTube/Chronolink, profiler overhead |
 | [Background processes & debloat](debloat.md) | controller HAL, hand tracking, profiler overhead, package cleanup |
 | [Black level floor](root-research/black-level-floor.md) | panel black level, compositor/QDCM checks, B4/D1 gamma tests, ELVSS, MTP read limits |
+| [Home environments](home-environments.md) | Home discovery paths, twelve-name whitelist, downloadable APK/prefs format, signature check, 3D/IBL and effect support |
 
 ## Key findings
 
@@ -110,6 +111,10 @@ Thermal status 4 was only observed on the stock unit. See
   true black, QDCM maps 0 to 0, and `B4` only dims the whole image; `D1` `BB` is per-panel
   calibration. The remaining floor is panel/optical; the only safe software lever is brightness
   ([black level floor](root-research/black-level-floor.md)).
+- **Home has a root-only downloadable-environment path that bypasses the twelve-name whitelist.**
+  A data-only APK in Home's private `apk/` directory plus a `server_data` entry allows multiple
+  arbitrary custom homes without installing packages or touching stock environments
+  ([home environments](home-environments.md)).
 
 ## Exported reports
 

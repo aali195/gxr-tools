@@ -2,15 +2,15 @@
 
 [Back to project README](../README.md)
 
-GXR Tools is two apps over one shared core. Start with the app you need.
+GXR Tools is three apps over one shared core. Start with the app you need.
 
-| | **GXR Profiler** | **GXR Manager** |
-|---|---|---|
-| Purpose | Record, preview, compare and export runs. | Diagnose, install and change device settings. |
-| Device access | Read-only. | Changes the headset only after confirmation. |
-| GUI | `gxr-profiler.exe` | `gxr-manager.exe` |
-| CLI | `gxr-profiler-cli.exe` | `gxr-manager-cli.exe` |
-| Guide | [Profiler guide](PROFILER.md) | [Manager guide](MANAGER.md) |
+| | **GXR Profiler** | **GXR Manager** | **GXR Home Creator** |
+|---|---|---|---|
+| Purpose | Record, preview, compare and export runs. | Diagnose, install and change device settings. | Build and preview panorama home bundles. |
+| Device access | Read-only. | Changes the headset only after confirmation. | None. |
+| GUI | `gxr-profiler.exe` | `gxr-manager.exe` | `gxr-home-creator.exe` |
+| CLI | `gxr-profiler-cli.exe` | `gxr-manager-cli.exe` | `gxr-home-creator-cli.exe` |
+| Guide | [Profiler guide](PROFILER.md) | [Manager guide](MANAGER.md) | [Creator guide](HOME_CREATOR.md) |
 
 ## GXR Profiler
 
@@ -25,6 +25,8 @@ GXR Tools is two apps over one shared core. Start with the app you need.
 - [Diagnostics](DIAGNOSTICS.md) - crash, soft-reboot, boot/rescue and thermal snapshots.
 - [Apps, installer & services](APPS.md) - package actions, Game Mode overrides, APK/OBB/XAPK installs.
 - [Files](FILES.md) - browse, download, upload, rename, move and delete; optional root access.
+- [Homes](HOMES.md) - list, import, deploy and remove home environments; install exports; freeze the store refresh; open the picker.
+- [Home creator](HOME_CREATOR.md) - panorama editor and standalone bundle builder; mesh/IBL is future work.
 - [Settings](SETTINGS.md) - reversible device settings exposed in the app.
 - [Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md) - research notes and unexposed keys.
 - [CLI: manager](CLI.md#gxr-manager-cli) - `ui` and `status`.

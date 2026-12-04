@@ -6,6 +6,7 @@ MANAGER_JS_FILES = (
     "apps.js",
     "installer.js",
     "files.js",
+    "homes.js",
     "settings.js",
     "app.js",
 )

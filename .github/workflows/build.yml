@@ -45,7 +45,9 @@ jobs:
           node --check gxr_tools/manager/server/web/installer.js
           node --check gxr_tools/manager/server/web/files.js
           node --check gxr_tools/manager/server/web/settings.js
+          node --check gxr_tools/manager/server/web/homes.js
           node --check gxr_tools/manager/server/web/app.js
+          node --check gxr_tools/home_creator/server/web/app.js
       - run: python -m pytest -q
 
   release:
@@ -64,10 +66,11 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[packaging]"
 
-      - name: Build profiler and manager executables
+      - name: Build all executables
         run: |
           python -m PyInstaller packaging/gxr-profiler.spec --noconfirm
           python -m PyInstaller packaging/gxr-manager.spec --noconfirm
+          python -m PyInstaller packaging/gxr-home-creator.spec --noconfirm
 
       - name: Verify all executables
         shell: pwsh
@@ -76,7 +79,9 @@ jobs:
             "dist/gxr-profiler.exe",
             "dist/gxr-profiler-cli.exe",
             "dist/gxr-manager.exe",
-            "dist/gxr-manager-cli.exe"
+            "dist/gxr-manager-cli.exe",
+            "dist/gxr-home-creator.exe",
+            "dist/gxr-home-creator-cli.exe"
           )
           foreach ($path in $paths) {
             if (-not (Test-Path -LiteralPath $path)) {
@@ -85,11 +90,12 @@ jobs:
           }
           & "dist/gxr-profiler-cli.exe" --help | Out-Null
           & "dist/gxr-manager-cli.exe" --help | Out-Null
+          & "dist/gxr-home-creator-cli.exe" --help | Out-Null
 
       - name: Generate SHA256 checksums
         shell: pwsh
         run: |
-          Get-FileHash -Algorithm SHA256 -LiteralPath "dist/gxr-profiler.exe", "dist/gxr-profiler-cli.exe", "dist/gxr-manager.exe", "dist/gxr-manager-cli.exe" |
+          Get-FileHash -Algorithm SHA256 -LiteralPath "dist/gxr-profiler.exe", "dist/gxr-profiler-cli.exe", "dist/gxr-manager.exe", "dist/gxr-manager-cli.exe", "dist/gxr-home-creator.exe", "dist/gxr-home-creator-cli.exe" |
             ForEach-Object { "$($_.Hash.ToLower())  $([System.IO.Path]::GetFileName($_.Path))" } |
             Set-Content -LiteralPath "dist/SHA256SUMS.txt" -Encoding ascii
 
@@ -101,6 +107,8 @@ jobs:
             dist/gxr-profiler-cli.exe
             dist/gxr-manager.exe
             dist/gxr-manager-cli.exe
+            dist/gxr-home-creator.exe
+            dist/gxr-home-creator-cli.exe
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -115,4 +123,6 @@ jobs:
             dist/gxr-profiler-cli.exe
             dist/gxr-manager.exe
             dist/gxr-manager-cli.exe
+            dist/gxr-home-creator.exe
+            dist/gxr-home-creator-cli.exe
             dist/SHA256SUMS.txt

@@ -76,8 +76,8 @@ def install_local_guard(app: FastAPI) -> None:
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault(
             "Content-Security-Policy",
-            "default-src 'self' blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-            "script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; "
+            "default-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+            "script-src 'self' 'unsafe-inline'; connect-src 'self' blob:; object-src 'none'; "
             "base-uri 'none'; frame-ancestors 'none'",
         )
         if request.url.path.startswith("/api/"):

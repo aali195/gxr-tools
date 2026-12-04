@@ -14,6 +14,7 @@ focused on recording, runs, comparison and reports.
 | [Apps](APPS.md) | List packages, inspect details, run confirmed package actions and Game Mode overrides. | Yes, after confirmation |
 | [Installer](APPS.md#installing-apks-and-obb-data) | Stage and install APK, OBB and XAPK files after command review. | Yes, after confirmation |
 | [Files](FILES.md) | Browse, download, upload, create, rename, move and delete files. | Yes, after confirmation; root for system paths |
+| [Homes](HOMES.md) | List, import, deploy and remove home environments; install exports; freeze the store refresh; open the headset picker. | Yes, after confirmation; root required for custom and downloaded homes |
 | [Settings](SETTINGS.md) | Reversible device settings, including advanced and testing-only keys. | Yes, after confirmation |
 
 ## When to use the manager
@@ -23,6 +24,7 @@ focused on recording, runs, comparison and reports.
 - To apply a per-app FPS cap or render scale on a supported title: **Apps > package detail > Performance overrides**.
 - To install or update an app: **Installer**.
 - To pull logs, screenshots or configs, or push files: **Files**.
+- To inspect or deploy Galaxy XR home environments: **Homes**.
 - To change XR, display, update or testing settings: **Settings**.
 
 Use **GXR Profiler** instead when you want a timed recording, a before/after comparison or a shareable
@@ -55,9 +57,14 @@ the recording lock still works.
   None are included in exported HTML reports, and manager tools are not available in offline
   reports.
 - Diagnostics is read-only. Root extras use `su -c` reads and may prompt.
+- Homes writes only inside Samsung Home's private data and device-protected
+  preferences. It backs up preferences before every change, never installs or
+  uninstalls packages, and never touches stock environment APKs or system
+  partitions. See [Homes safety](HOMES.md#safety).
 
-See [Apps safety](APPS.md#safety), [Settings safety](SETTINGS.md#safety) and
-[Diagnostics](DIAGNOSTICS.md) for tool-specific notes.
+See [Apps safety](APPS.md#safety), [Settings safety](SETTINGS.md#safety),
+[Homes safety](HOMES.md#safety) and [Diagnostics](DIAGNOSTICS.md) for
+tool-specific notes.
 
 ## Manager CLI
 
@@ -74,6 +81,8 @@ commands. See the [CLI reference](CLI.md#gxr-manager-cli).
 - [Diagnostics](DIAGNOSTICS.md)
 - [Apps, installer & services](APPS.md)
 - [Files](FILES.md)
+- [Homes](HOMES.md)
+- [Home creator guide](HOME_CREATOR.md)
 - [Settings](SETTINGS.md)
 - [Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md)
 - [Background processes & debloat](gxr-findings/debloat.md)
