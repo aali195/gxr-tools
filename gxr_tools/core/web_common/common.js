@@ -398,7 +398,10 @@ const deviceUiState = {
   error: "",
   lastDevice: { host: "", port: "" },
   modalFocus: null,
+  dismissed: false,
+  manualCheck: false,
 };
+let deviceFocusCheckAt = 0;
 
 function noteDeviceError(message) {
   if (OFFLINE) return;
@@ -423,6 +426,7 @@ function deviceApplyStatus(data) {
       port: last.port == null ? "" : last.port,
     };
   }
+  if (deviceUiState.connected) deviceUiState.dismissed = false;
   renderDeviceBanner();
   if (deviceUiState.connected) deviceCloseModal();
 }
@@ -432,22 +436,96 @@ function renderDeviceBanner() {
   if (!banner) return;
   if (OFFLINE) {
     banner.hidden = true;
+    deviceReconnectChip(false);
     return;
   }
-  const message = banner.querySelector(".device-banner-message");
-  const button = document.getElementById("device-connect-btn");
   if (deviceUiState.connected) {
     banner.hidden = true;
+    deviceReconnectChip(false);
     return;
   }
-  banner.hidden = !deviceUiState.checked && !deviceUiState.error;
+  const known = deviceUiState.checked || !!deviceUiState.error;
+  banner.hidden = !known || deviceUiState.dismissed;
+  deviceReconnectChip(known && deviceUiState.dismissed);
+  const message = banner.querySelector(".device-banner-message");
+  const button = document.getElementById("device-connect-btn");
+  const retry = document.getElementById("device-retry-btn");
   if (message) {
     message.textContent = deviceUiState.error || "No headset is connected over ADB.";
   }
   if (button) {
-    button.textContent = "Connect headset";
+    button.textContent = deviceUiState.manualCheck ? "Checking..." : "Connect headset";
     button.disabled = deviceUiState.checking;
   }
+  if (retry) {
+    retry.textContent = deviceUiState.manualCheck ? "Checking..." : "Retry";
+    retry.disabled = deviceUiState.checking;
+  }
+}
+
+function deviceReconnectChip(show) {
+  const existing = document.getElementById("device-reconnect-chip");
+  if (!show) {
+    if (existing && existing.parentElement) existing.parentElement.remove();
+    return;
+  }
+  if (existing) {
+    existing.title = deviceUiState.error || "Connect a headset over ADB";
+    return;
+  }
+  const banner = document.getElementById("device-banner");
+  const row = el("div", "device-reconnect-row");
+  const chip = el("button", "toolbtn", "Connect headset");
+  chip.id = "device-reconnect-chip";
+  chip.type = "button";
+  chip.title = deviceUiState.error || "Connect a headset over ADB";
+  chip.onclick = deviceConnectAction;
+  row.appendChild(chip);
+  if (banner && banner.parentElement) {
+    banner.parentElement.insertBefore(row, banner.nextSibling);
+  } else {
+    document.body.appendChild(row);
+  }
+}
+
+function deviceRefreshOnFocus() {
+  if (OFFLINE || deviceUiState.checking) return;
+  const now = Date.now();
+  if (now - deviceFocusCheckAt < 1500) return;
+  deviceFocusCheckAt = now;
+  refreshDeviceStatus({ silent: true, background: true });
+}
+
+async function deviceConnectAction() {
+  deviceUiState.dismissed = false;
+  renderDeviceBanner();
+  const status = await refreshDeviceStatus({ silent: true });
+  if (status && status.connected) {
+    showToast({ title: "Headset connected", message: status.serial || "", type: "success" });
+    return;
+  }
+  deviceOpenModal();
+}
+
+async function deviceRetry() {
+  const status = await refreshDeviceStatus({ silent: true });
+  if (!status) return;
+  if (status.connected) {
+    showToast({ title: "Headset connected", message: status.serial || "", type: "success" });
+    return;
+  }
+  showToast({
+    title: "Headset not connected",
+    message: status.error || "No adb device found",
+    type: "warning",
+  });
+}
+
+function deviceDismiss() {
+  deviceUiState.dismissed = true;
+  renderDeviceBanner();
+  const chip = document.getElementById("device-reconnect-chip");
+  if (chip) chip.focus();
 }
 
 async function refreshDeviceStatus(options) {
@@ -455,11 +533,8 @@ async function refreshDeviceStatus(options) {
   const opts = options || {};
   if (deviceUiState.checking) return null;
   deviceUiState.checking = true;
-  const button = document.getElementById("device-connect-btn");
-  if (button) {
-    button.disabled = true;
-    button.textContent = "Checking...";
-  }
+  deviceUiState.manualCheck = !opts.background;
+  renderDeviceBanner();
   try {
     const data = await jget("/api/device/status");
     deviceApplyStatus(data);
@@ -467,12 +542,12 @@ async function refreshDeviceStatus(options) {
     deviceUiState.checked = true;
     deviceUiState.connected = false;
     deviceUiState.error = e.message || String(e);
-    renderDeviceBanner();
     if (!opts.silent) {
       showToast({ title: "Could not check ADB", message: deviceUiState.error, type: "warning" });
     }
   } finally {
     deviceUiState.checking = false;
+    deviceUiState.manualCheck = false;
     renderDeviceBanner();
   }
   return deviceUiState;
@@ -654,13 +729,14 @@ function initDeviceConnection() {
   if (OFFLINE) return;
   const button = document.getElementById("device-connect-btn");
   if (!button) return;
-  button.onclick = async () => {
-    const status = await refreshDeviceStatus();
-    if (status && status.connected) {
-      showToast({ title: "Headset connected", message: status.serial || "", type: "success" });
-      return;
-    }
-    deviceOpenModal();
-  };
-  refreshDeviceStatus({ silent: true });
+  button.onclick = deviceConnectAction;
+  const retry = document.getElementById("device-retry-btn");
+  if (retry) retry.onclick = deviceRetry;
+  const dismiss = document.getElementById("device-dismiss-btn");
+  if (dismiss) dismiss.onclick = deviceDismiss;
+  window.addEventListener("focus", deviceRefreshOnFocus);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") deviceRefreshOnFocus();
+  });
+  refreshDeviceStatus({ silent: true, background: true });
 }

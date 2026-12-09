@@ -95,8 +95,10 @@ collapsing duplicate TCP and mDNS transports of the same headset. Pass `--serial
 Both GUI apps show a **Connect headset** banner when no device is ready. The dialog accepts the
 Wireless debugging IP and connection port, plus optional pairing port and pairing code; it runs
 `adb pair` first when those fields are filled, then `adb connect`. The IP and connection port are
-remembered in `settings.json` next to the executable and pre-filled next time. No polling is
-performed: the banner is checked once at startup and when you click it.
+remembered in `settings.json` next to the executable and pre-filled next time. **Retry** re-checks
+the current ADB status, and **Close** hides the banner while leaving a compact **Connect headset**
+button. No polling is performed: the banner is checked at startup, when you press **Connect** or
+**Retry**, and when the window regains focus.
 
 Initial ADB-backed loads (`record`, preview, Apps, Files, Diagnostics, Settings and Homes) reuse the
 same retry window. After a wireless ADB reconnect, they wait up to 30 seconds for the headset to

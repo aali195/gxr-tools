@@ -56,7 +56,10 @@ button.danger { background: var(--bad); }
 }
 .device-banner[hidden] { display: none; }
 .device-banner-message { min-width: 0; overflow-wrap: anywhere; }
+.device-banner-actions { display: flex; align-items: center; gap: 8px; flex: none; flex-wrap: wrap; margin-left: auto; }
 .device-banner .toolbtn { flex: none; }
+.device-banner-close { padding: 6px 10px; line-height: 1; font-size: var(--fs-md); }
+.device-reconnect-row { display: flex; justify-content: flex-end; margin: 8px 0 0; }
 .device-modal-backdrop {
   position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
   padding: 24px; background: rgba(0, 0, 0, .62);

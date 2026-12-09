@@ -32,7 +32,7 @@ The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
 
    Both apps also show a **Connect headset** banner when no device is ready. Enter the IP and
    Wireless debugging port there, and optionally the pairing port/code if this PC has not been
-   paired yet.
+   paired yet. Use **Retry** to re-check the connection or **Close** to dismiss the banner.
 
 3. Put the profiler and manager in the same writable folder so they share the recording lock.
    The creator can sit anywhere; it never uses ADB.

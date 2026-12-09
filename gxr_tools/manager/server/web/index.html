@@ -13,7 +13,11 @@
     <main>
       <div id="device-banner" class="device-banner" hidden>
         <span class="device-banner-message">No headset is connected over ADB.</span>
-        <button class="toolbtn" id="device-connect-btn" type="button">Connect headset</button>
+        <div class="device-banner-actions">
+          <button class="toolbtn" id="device-connect-btn" type="button">Connect headset</button>
+          <button class="toolbtn" id="device-retry-btn" type="button">Retry</button>
+          <button class="toolbtn device-banner-close" id="device-dismiss-btn" type="button" aria-label="Dismiss connection banner" title="Dismiss">×</button>
+        </div>
       </div>
       <div id="recording-banner" class="recording-banner" hidden></div>
       <div id="view"></div>

@@ -39,6 +39,8 @@ def test_profiler_keeps_only_run_tabs():
     assert 'id="tools-separator"' not in html
     assert 'id="device-banner"' in html
     assert 'id="device-connect-btn"' in html
+    assert 'id="device-retry-btn"' in html
+    assert 'id="device-dismiss-btn"' in html
     assert 'id="viewtools"' in html
     assert html.count('class="toolbtn view-only"') == 3
     assert "/common/common.css" in html
@@ -72,6 +74,8 @@ def test_manager_ui_contains_device_tools():
     assert 'id="recording-banner"' in html
     assert 'id="device-banner"' in html
     assert 'id="device-connect-btn"' in html
+    assert 'id="device-retry-btn"' in html
+    assert 'id="device-dismiss-btn"' in html
     assert "/common/common.css" in html
     assert "/common/common.js" in html
     for name in MANAGER_JS_FILES:
@@ -150,6 +154,11 @@ def test_shared_assets_contain_toast_and_copy_styles():
     assert "/api/device/status" in js
     assert "/api/device/connect" in js
     assert "setInterval(refreshDeviceStatus" not in js
+    assert "deviceConnectAction" in js
+    assert "deviceRetry" in js
+    assert "deviceDismiss" in js
+    assert "deviceRefreshOnFocus" in js
+    assert "deviceReconnectChip" in js
     assert "TOAST_DEFAULT_MS = 7000" in js
     assert "TOAST_WARNING_MS = 10000" in js
     assert "TOAST_LONG_MS = 15000" in js
@@ -170,6 +179,8 @@ def test_shared_assets_contain_toast_and_copy_styles():
     assert ".copyblock" in css
     assert ".copybtn" in css
     assert ".device-banner" in css
+    assert ".device-banner-actions" in css
+    assert ".device-reconnect-row" in css
     assert ".device-modal-backdrop" in css
 
 
