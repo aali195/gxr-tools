@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
-from ...core.file_paths import validate_name
+from ...core.file_paths import normalize_relative_dir, validate_name
 from ..deps import FilesDep, IdleDep, TokenDep
 from ..files import FilesService
 from ..models import (
@@ -100,9 +100,11 @@ async def upload_file(
     _idle: IdleDep,
     path: str = Query("/sdcard", max_length=4096),
     name: str = Query(..., min_length=1, max_length=255),
+    subdir: str = Query("", max_length=4096),
     overwrite: bool = Query(False),
 ):
     validate_name(name)
+    relative_dir = normalize_relative_dir(subdir)
     limit = _upload_limit(files)
     try:
         size_hint = int(request.headers.get("content-length") or 0)
@@ -123,6 +125,8 @@ async def upload_file(
                 if size > files.max_upload_bytes:
                     raise HTTPException(status_code=413, detail=limit)
                 handle.write(chunk)
-        return await run_in_threadpool(files.upload, str(temp_path), path, name, overwrite)
+        return await run_in_threadpool(
+            files.upload, str(temp_path), path, name, overwrite, relative_dir
+        )
     finally:
         temp_path.unlink(missing_ok=True)

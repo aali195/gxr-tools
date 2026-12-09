@@ -99,6 +99,22 @@ def validate_name(value: str) -> str:
     return value
 
 
+def normalize_relative_dir(value: str) -> str:
+    """Return a safe relative directory path (no leading slash, no ``..``)."""
+    if not value:
+        return ""
+    if not isinstance(value, str):
+        raise InvalidPath("a relative path is required")
+    parts: list[str] = []
+    for part in value.replace("\\", "/").strip("/").split("/"):
+        if not part or part == ".":
+            continue
+        if part == "..":
+            raise InvalidPath("relative paths cannot contain '..'")
+        parts.append(validate_name(part))
+    return "/".join(parts)
+
+
 def join_path(directory: str, name: str) -> str:
     return posixpath.join(normalize_path(directory), validate_name(name))
 

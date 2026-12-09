@@ -353,65 +353,9 @@ function appsInstallFilesView() {
 }
 
 function appsInstallDrop(event) {
-  const items = event.dataTransfer && event.dataTransfer.items;
-  if (!items || !items.length || typeof items[0].webkitGetAsEntry !== "function") {
-    const files = event.dataTransfer ? [...event.dataTransfer.files] : [];
-    appsInstallAddFiles(files.map(file => ({ file, relativePath: file.webkitRelativePath || "" })));
-    return;
-  }
-  const entries = [];
-  for (const item of items) {
-    const entry = item.webkitGetAsEntry();
-    if (entry) entries.push(entry);
-  }
-  if (!entries.length) {
-    const files = event.dataTransfer ? [...event.dataTransfer.files] : [];
-    appsInstallAddFiles(files.map(file => ({ file, relativePath: file.webkitRelativePath || "" })));
-    return;
-  }
-  const collected = [];
-  Promise.all(entries.map(entry => appsInstallCollectEntry(entry, "", collected)))
-    .then(() => appsInstallAddFiles(collected))
+  collectDroppedFiles(event)
+    .then(files => appsInstallAddFiles(files))
     .catch(error => showToast({ title: "Could not read the dropped folder", message: error.message || String(error), type: "error" }));
-}
-
-function appsInstallReadEntryFile(entry, prefix) {
-  return new Promise((resolve, reject) => {
-    entry.file(
-      file => resolve({ file, relativePath: prefix + file.name }),
-      reject
-    );
-  });
-}
-
-function appsInstallReadDirectory(reader) {
-  return new Promise((resolve, reject) => {
-    const all = [];
-    const read = () => {
-      reader.readEntries(batch => {
-        if (!batch.length) {
-          resolve(all);
-          return;
-        }
-        all.push(...batch);
-        read();
-      }, reject);
-    };
-    read();
-  });
-}
-
-async function appsInstallCollectEntry(entry, prefix, out) {
-  if (entry.isFile) {
-    out.push(await appsInstallReadEntryFile(entry, prefix));
-    return;
-  }
-  if (entry.isDirectory) {
-    const children = await appsInstallReadDirectory(entry.createReader());
-    for (const child of children) {
-      await appsInstallCollectEntry(child, prefix + entry.name + "/", out);
-    }
-  }
 }
 
 function appsInstallAddFiles(records) {

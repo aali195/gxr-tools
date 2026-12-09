@@ -10,6 +10,7 @@ from gxr_tools.manager.core.file_paths import (
     is_within,
     join_path,
     normalize_path,
+    normalize_relative_dir,
     parent_path,
     validate_name,
     writable_without_root,
@@ -40,6 +41,17 @@ def test_join_and_parent():
     assert parent_path("/sdcard/Download") == "/sdcard"
     assert parent_path("/") is None
     assert basename("/sdcard/Download/file.txt") == "file.txt"
+
+
+def test_normalize_relative_dir():
+    assert normalize_relative_dir("") == ""
+    assert normalize_relative_dir("Mods/Textures") == "Mods/Textures"
+    assert normalize_relative_dir("/Mods//Textures/") == "Mods/Textures"
+    assert normalize_relative_dir("Mods/./Textures") == "Mods/Textures"
+    with pytest.raises(InvalidPath):
+        normalize_relative_dir("../escape")
+    with pytest.raises(InvalidName):
+        normalize_relative_dir("Mods/bad\x00name")
 
 
 def test_protected_roots_and_shared_writes():

@@ -193,6 +193,20 @@ def test_manager_styles_contain_installer_styles():
     assert ".install-progress-fill" in css
 
 
+def test_manager_files_support_drag_drop_upload():
+    files_js = _read(MANAGER_WEB / "files.js")
+    core_js = _read(MANAGER_WEB / "app.core.js")
+    css = _read(MANAGER_WEB / "styles.css")
+    assert "collectDroppedFiles" in core_js
+    assert "webkitGetAsEntry" in core_js
+    assert "filesBindDropTarget" in files_js
+    assert "filesUploadRecords" in files_js
+    assert "filesRelativeDir" in files_js
+    assert "&subdir=" in files_js
+    assert ".files-dropzone" in css
+    assert ".files-dropoverlay" in css
+
+
 def test_styles_are_split_between_shared_and_app_sheets():
     common = _read(COMMON_WEB / "common.css")
     profiler = _read(PROFILER_WEB / "styles.css")

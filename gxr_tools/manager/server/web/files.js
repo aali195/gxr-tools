@@ -11,6 +11,8 @@ const filesState = {
   downloads: [],
   transferSeq: 0,
   busy: false,
+  dropBusy: false,
+  uploadBusy: false,
   root: false,
   rootBusy: false,
   historyStarted: false,
@@ -133,7 +135,7 @@ function filesHeaderCard() {
   const head = el("div", "appstoolhead");
   const copy = el("div");
   copy.appendChild(el("h3", null, "Files"));
-  copy.appendChild(el("p", "muted cardnote", "Browse, download and manage files on the headset. Writes outside shared storage require root access."));
+  copy.appendChild(el("p", "muted cardnote", "Browse, download and manage files on the headset. Drop files or folders onto this panel to upload them. Writes outside shared storage require root access."));
   head.appendChild(copy);
   card.appendChild(head);
   return card;
@@ -155,7 +157,7 @@ function filesToolbar() {
   const data = filesState.data;
   const writable = !!(data && data.writable);
   const selected = filesSelectedEntries();
-  const disabled = filesState.busy || filesState.loading;
+  const disabled = filesState.busy || filesState.loading || filesState.dropBusy || filesState.uploadBusy;
   const toolbar = el("div", "files-toolbar");
 
   toolbar.appendChild(filesToolButton("Refresh", filesRefresh, { disabled: disabled }));
@@ -276,6 +278,7 @@ function filesUploadsCard() {
     const row = el("div", "files-uploadrow");
     row.dataset.transferId = "upload:" + upload.id;
     const name = textEl("div", "files-uploadname", upload.name);
+    name.title = upload.name;
     row.appendChild(name);
     const track = el("div", "files-progress");
     const fill = el("i", "");
@@ -416,6 +419,144 @@ function filesTableCard() {
   return card;
 }
 
+function filesRelativeDir(relativePath) {
+  const parts = String(relativePath || "").replace(/\\/g, "/").split("/").filter(Boolean);
+  parts.pop();
+  return parts.join("/");
+}
+
+function filesRelativeName(relativePath, fallback) {
+  const parts = String(relativePath || "").replace(/\\/g, "/").split("/").filter(Boolean);
+  return parts.pop() || fallback;
+}
+
+function filesHasFileDrag(event) {
+  const data = event.dataTransfer;
+  if (!data) return false;
+  const types = Array.from(data.types || []);
+  return types.includes("Files") || !!(data.files && data.files.length);
+}
+
+function filesCanAcceptDrop() {
+  return !OFFLINE && activeTab === "tools" && activeToolTab === "files" &&
+    !filesState.loading && !filesState.busy && !filesState.dropBusy && !filesState.uploadBusy;
+}
+
+function filesDropOverlay() {
+  const overlay = el("div", "files-dropoverlay");
+  overlay.appendChild(el("strong", null, "Drop to upload"));
+  let note;
+  if (!filesState.data) {
+    note = "Load a folder first.";
+  } else if (!filesState.data.writable) {
+    note = "This folder is read-only. Enable root access to upload.";
+  } else {
+    note = "Files and folders will be copied to " + filesState.data.path;
+  }
+  overlay.appendChild(textEl("div", "muted", note));
+  return overlay;
+}
+
+let filesDropClear = null;
+
+function filesBindDropTarget(zone) {
+  let depth = 0;
+  const clear = () => {
+    depth = 0;
+    zone.classList.remove("dragging");
+  };
+  filesDropClear = clear;
+  zone.addEventListener("dragenter", event => {
+    if (!filesHasFileDrag(event) || !filesCanAcceptDrop()) return;
+    event.preventDefault();
+    depth += 1;
+    zone.classList.add("dragging");
+  });
+  zone.addEventListener("dragover", event => {
+    if (!filesHasFileDrag(event) || !filesCanAcceptDrop()) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    zone.classList.add("dragging");
+  });
+  zone.addEventListener("dragleave", () => {
+    depth -= 1;
+    if (depth <= 0) clear();
+  });
+  zone.addEventListener("drop", event => {
+    if (!filesHasFileDrag(event)) return;
+    event.preventDefault();
+    clear();
+    filesHandleDrop(event);
+  });
+}
+
+async function filesHandleDrop(event) {
+  if (!filesCanAcceptDrop()) {
+    if (filesState.loading || filesState.busy || filesState.dropBusy || filesState.uploadBusy) {
+      showToast({ title: "Please wait", message: "A file operation is already in progress.", type: "info" });
+    }
+    return;
+  }
+  const data = filesState.data;
+  if (!data) {
+    showToast({ title: "No folder is open", message: "Load a folder first, then drop files to upload.", type: "info" });
+    return;
+  }
+  if (!data.writable) {
+    showToast({ title: "Folder is read-only", message: "Enable root access to write here.", type: "error" });
+    return;
+  }
+  const recordsPromise = collectDroppedFiles(event);
+  filesState.dropBusy = true;
+  filesRenderIfActive();
+  try {
+    const records = (await recordsPromise).filter(record => record.file);
+    if (!records.length) {
+      showToast({ title: "Nothing to upload", message: "The dropped items contained no files.", type: "info" });
+      return;
+    }
+    await filesUploadRecords(records);
+  } catch (error) {
+    showToast({ title: "Could not process the dropped items", message: error.message || String(error), type: "error" });
+  } finally {
+    filesState.dropBusy = false;
+    filesRenderIfActive();
+  }
+}
+
+async function filesUploadRecords(records) {
+  const items = (records || []).filter(record => record.file);
+  if (!items.length) return;
+  const data = filesState.data;
+  const root = (data && data.path) || filesState.path;
+  const quietSuccess = items.length > 1;
+  let uploaded = 0;
+  filesState.uploadBusy = true;
+  try {
+    for (const record of items) {
+      const relative = record.relativePath || record.file.name;
+      const ok = await filesUploadOne(record.file, root, {
+        label: relative,
+        remoteName: filesRelativeName(relative, record.file.name),
+        relativeDir: filesRelativeDir(relative),
+        quietSuccess,
+      });
+      if (ok) uploaded += 1;
+    }
+    if (quietSuccess) {
+      showToast({
+        title: "Upload complete",
+        message: uploaded + " of " + items.length + " files uploaded to " + root,
+        type: uploaded === items.length ? "success" : "warning",
+      });
+    }
+  } finally {
+    filesState.uploadBusy = false;
+    filesState.selected.clear();
+    filesReload();
+  }
+}
+
 function renderFilesTool(host) {
   host.innerHTML = "";
   if (OFFLINE) {
@@ -425,18 +566,21 @@ function renderFilesTool(host) {
     host.appendChild(card);
     return;
   }
-  host.appendChild(filesHeaderCard());
-  if (filesState.root) host.appendChild(filesRootBanner());
-  if (filesState.error) host.appendChild(filesErrorCard());
+  const zone = el("div", "files-dropzone");
+  zone.appendChild(filesHeaderCard());
+  if (filesState.root) zone.appendChild(filesRootBanner());
+  if (filesState.error) zone.appendChild(filesErrorCard());
   if (!filesState.data && !filesState.error) {
-    host.appendChild(filesLoadCard());
-    filesLoadPendingHistory();
-    return;
+    zone.appendChild(filesLoadCard());
+  } else {
+    zone.appendChild(filesPathCard());
+    if (filesState.uploads.length) zone.appendChild(filesUploadsCard());
+    if (filesState.downloads.length) zone.appendChild(filesDownloadsCard());
+    zone.appendChild(filesTableCard());
   }
-  host.appendChild(filesPathCard());
-  if (filesState.uploads.length) host.appendChild(filesUploadsCard());
-  if (filesState.downloads.length) host.appendChild(filesDownloadsCard());
-  host.appendChild(filesTableCard());
+  zone.appendChild(filesDropOverlay());
+  filesBindDropTarget(zone);
+  host.appendChild(zone);
   filesLoadPendingHistory();
 }
 
@@ -636,11 +780,19 @@ async function filesDownload(entry) {
   }
 }
 
-function filesUploadRequest(file, destination, overwrite, onProgress, onSent) {
+function filesUploadRequest(file, options) {
+  const opts = options || {};
+  const destination = opts.destination;
+  const remoteName = opts.remoteName || file.name;
+  const relativeDir = opts.relativeDir || "";
+  const onProgress = opts.onProgress || (() => {});
+  const onSent = opts.onSent || (() => {});
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const url = "/api/files/upload?path=" + encodeURIComponent(destination) +
-      "&name=" + encodeURIComponent(file.name) + (overwrite ? "&overwrite=true" : "");
+      "&name=" + encodeURIComponent(remoteName) +
+      (relativeDir ? "&subdir=" + encodeURIComponent(relativeDir) : "") +
+      (opts.overwrite ? "&overwrite=true" : "");
     let sent = false;
     const markSent = () => {
       if (sent) return;
@@ -674,8 +826,13 @@ function filesUploadRequest(file, destination, overwrite, onProgress, onSent) {
   });
 }
 
-async function filesUploadOne(file, destination) {
-  const upload = { id: ++filesState.transferSeq, name: file.name, progress: 0, status: "Uploading..." };
+async function filesUploadOne(file, destination, options) {
+  const opts = options || {};
+  const label = opts.label || file.name;
+  const remoteName = opts.remoteName || file.name;
+  const relativeDir = opts.relativeDir || "";
+  const quietSuccess = !!opts.quietSuccess;
+  const upload = { id: ++filesState.transferSeq, name: label, progress: 0, status: "Uploading..." };
   filesState.uploads.push(upload);
   filesRenderIfActive();
   const reportProgress = progress => {
@@ -688,50 +845,62 @@ async function filesUploadOne(file, destination) {
     upload.status = "Writing to headset...";
     filesUpdateTransferRow("upload", upload);
   };
+  let ok = false;
   try {
     try {
-      await filesUploadRequest(file, destination, false, reportProgress, reportSent);
+      await filesUploadRequest(file, {
+        destination,
+        remoteName,
+        relativeDir,
+        onProgress: reportProgress,
+        onSent: reportSent,
+      });
     } catch (error) {
       if (error.status === 409 && !/recording/i.test(error.message)) {
         const replace = await filesConfirm({
           title: "Replace existing file?",
-          message: file.name + " already exists in this folder.",
+          message: label + " already exists in this folder.",
           confirmLabel: "Replace",
           danger: true,
         });
         if (!replace) {
           upload.status = "Cancelled";
           filesUpdateTransferRow("upload", upload);
-          return;
+          return false;
         }
-        await filesUploadRequest(file, destination, true, reportProgress, reportSent);
+        await filesUploadRequest(file, {
+          destination,
+          remoteName,
+          relativeDir,
+          overwrite: true,
+          onProgress: reportProgress,
+          onSent: reportSent,
+        });
       } else {
         throw error;
       }
     }
+    ok = true;
     upload.status = "Done";
     upload.progress = 1;
     filesUpdateTransferRow("upload", upload);
-    showToast({ title: "Uploaded", message: file.name, type: "success" });
+    if (!quietSuccess) showToast({ title: "Uploaded", message: label, type: "success" });
   } catch (error) {
     upload.status = "Failed";
     filesUpdateTransferRow("upload", upload);
-    showToast({ title: "Upload failed", message: error.message || String(error), type: "error" });
+    showToast({ title: "Upload failed", message: label + ": " + (error.message || String(error)), type: "error" });
   } finally {
     setTimeout(() => {
       filesState.uploads = filesState.uploads.filter(item => item !== upload);
       filesRenderIfActive();
     }, 700);
   }
+  return ok;
 }
 
 async function filesUpload(files) {
-  const destination = filesState.path;
-  for (const file of files) {
-    await filesUploadOne(file, destination);
-  }
-  filesState.selected.clear();
-  filesReload();
+  const records = files.map(file => ({ file, relativePath: file.name }));
+  await filesUploadRecords(records);
 }
 
 async function filesToggleRoot() {
@@ -878,4 +1047,35 @@ window.addEventListener("popstate", event => {
     return;
   }
   filesLoad(state.gxrFilesPath, { fromHistory: true });
+});
+
+function filesDragActive() {
+  return !OFFLINE && activeTab === "tools" && activeToolTab === "files";
+}
+
+window.addEventListener("dragover", event => {
+  if (!filesDragActive() || !filesHasFileDrag(event)) return;
+  event.preventDefault();
+});
+
+function filesClearDragging() {
+  if (typeof filesDropClear === "function") filesDropClear();
+}
+
+window.addEventListener("drop", event => {
+  if (!filesDragActive() || !filesHasFileDrag(event)) return;
+  if (!event.defaultPrevented && !document.querySelector(".modal-backdrop")) {
+    showToast({
+      title: "Drop files on the Files panel",
+      message: "Drag files or folders over the file list to upload them.",
+      type: "info",
+    });
+  }
+  event.preventDefault();
+  filesClearDragging();
+});
+
+document.addEventListener("dragleave", event => {
+  if (event.relatedTarget) return;
+  filesClearDragging();
 });

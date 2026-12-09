@@ -36,6 +36,7 @@ from ..core.file_paths import (
     is_protected,
     join_path,
     normalize_path,
+    normalize_relative_dir,
     parent_path,
     writable_without_root,
 )
@@ -54,6 +55,7 @@ _ERROR_MARKERS = (
     "no such file",
     "not found",
     "file exists",
+    "not a directory",
     "cross-device link",
 )
 
@@ -136,6 +138,8 @@ class FilesService:
             raise FileMissing(f"{path} was not found")
         if "file exists" in low:
             raise FileConflict(f"{path} already exists")
+        if "not a directory" in low:
+            raise InvalidPath(f"{path} is not a folder")
         raise FilesUnavailable(text)
 
     @staticmethod
@@ -285,13 +289,38 @@ class FilesService:
         self._audit("root", extra={"enabled": self.root_enabled})
         return {"enabled": self.root_enabled}
 
-    def upload(self, local_path: str, remote_dir: str, name: str, overwrite: bool = False) -> dict:
-        self._ensure_idle()
-        root = self.root_enabled
+    def _prepare_upload_target(
+        self, remote_dir: str, relative_dir: str, name: str, root: bool
+    ) -> tuple[str, str]:
+        """Resolve the upload destination and create missing relative folders."""
         directory = normalize_path(remote_dir)
+        relative = normalize_relative_dir(relative_dir)
+        if relative:
+            directory = normalize_path(posixpath.join(directory, relative))
         target = join_path(directory, name)
         ensure_mutable(target)
         ensure_writable(target, root)
+        if relative:
+            with self._mutation_lock:
+                output = self._shell(
+                    f"mkdir -p -- {shlex.quote(directory)}",
+                    timeout=30,
+                    root=root,
+                )
+                self._raise_for_output(output, directory)
+        return directory, target
+
+    def upload(
+        self,
+        local_path: str,
+        remote_dir: str,
+        name: str,
+        overwrite: bool = False,
+        relative_dir: str = "",
+    ) -> dict:
+        self._ensure_idle()
+        root = self.root_enabled
+        directory, target = self._prepare_upload_target(remote_dir, relative_dir, name, root)
         if self._stat(directory, root=root)["kind"] != "dir":
             raise InvalidPath("destination is not a folder")
         existing_kind = None

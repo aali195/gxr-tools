@@ -15,7 +15,7 @@ enabling **Root** allows the same operations on system paths.
 2. Press **Load files**. The tab does not call ADB until you ask it to; the first load retries if
    the headset's adb connection is still starting.
 3. Start at `/sdcard/` or type another absolute path.
-4. Use **Download** on a file, or **Upload** to add files to the current folder.
+4. Use **Download** on a file, or **Upload** (or drag files/folders onto the panel) to add files to the current folder.
 5. Select rows with the checkboxes to enable **Rename**, **Move** and **Delete**.
 6. Enable **Root: off** only when you need paths outside shared storage.
 
@@ -40,6 +40,9 @@ enabling **Root** allows the same operations on system paths.
 - Symlinks are downloaded as their target file.
 - **Upload** sends one or more files into the current folder. The bar shows the browser-to-app transfer,
   then switches to **Writing to headset...** while the file is pushed and verified.
+- Drag files or folders from Explorer onto the Files panel to upload them into the current folder.
+  Relative folder structure is preserved; empty folders are skipped. Existing file names still prompt
+  before replacing.
 - Uploads are written to a temporary name first, then moved into place, so a failed transfer does
   not leave a partial file under the final name.
 - If the name already exists, the app asks before replacing it.

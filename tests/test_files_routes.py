@@ -30,6 +30,7 @@ class FakeFiles:
         self.root_enabled = False
         self.error = None
         self.uploaded = b""
+        self.upload_relative_dir = ""
         self.calls = []
         self.used_ticket = False
 
@@ -86,8 +87,9 @@ class FakeFiles:
         self._check()
         return [{"path": item, "ok": True, "error": ""} for item in paths]
 
-    def upload(self, local_path, path, name, overwrite=False):
+    def upload(self, local_path, path, name, overwrite=False, relative_dir=""):
         self.uploaded = Path(local_path).read_bytes()
+        self.upload_relative_dir = relative_dir
         return {"path": path + "/" + name, "name": name, "size": len(self.uploaded)}
 
 
@@ -159,6 +161,30 @@ def test_upload_streams_to_staging_and_cleans_up(tmp_path):
     assert response.status_code == 200
     assert files.uploaded == b"payload"
     assert list(Path(files.staging_dir).glob("upload-*.part")) == []
+
+
+def test_upload_passes_relative_subdir(tmp_path):
+    client, files = _client(tmp_path)
+    headers = {"X-GXR-Profiler-Token": _token(client)}
+    response = client.post(
+        "/api/files/upload?path=/sdcard&name=a.txt&subdir=Mods%2FTextures",
+        content=b"payload",
+        headers=headers,
+    )
+    assert response.status_code == 200
+    assert files.upload_relative_dir == "Mods/Textures"
+
+
+def test_files_upload_rejects_bad_subdir_before_streaming(tmp_path):
+    client, files = _client(tmp_path)
+    headers = {"X-GXR-Profiler-Token": _token(client)}
+    response = client.post(
+        "/api/files/upload?path=/sdcard&name=a.txt&subdir=..%2Fbad",
+        content=b"payload",
+        headers=headers,
+    )
+    assert response.status_code == 400
+    assert files.uploaded == b""
 
 
 def test_upload_limit(tmp_path):

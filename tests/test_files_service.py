@@ -92,6 +92,46 @@ def test_upload_pushes_to_temp_then_moves(tmp_path):
     assert json.loads(log_path.read_text(encoding="utf-8").splitlines()[-1])["action"] == "upload"
 
 
+def test_upload_creates_relative_directories(tmp_path):
+    adb = FakeFileAdb()
+    local = tmp_path / "a.txt"
+    local.write_bytes(b"hello")
+    service = make_service(tmp_path, adb)
+    result = service.upload(str(local), "/sdcard", "a.txt", relative_dir="Mods/Textures")
+    assert result["path"] == "/sdcard/Mods/Textures/a.txt"
+    assert "/sdcard/Mods/Textures" in adb.dirs
+    assert adb.files["/sdcard/Mods/Textures/a.txt"] == 5
+
+
+def test_upload_rejects_parent_relative_dir(tmp_path):
+    adb = FakeFileAdb()
+    local = tmp_path / "a.txt"
+    local.write_bytes(b"hello")
+    service = make_service(tmp_path, adb)
+    with pytest.raises(InvalidPath):
+        service.upload(str(local), "/sdcard", "a.txt", relative_dir="../escape")
+
+
+def test_upload_relative_dir_outside_shared_requires_root(tmp_path):
+    adb = FakeFileAdb()
+    adb.dirs.add("/data/local")
+    local = tmp_path / "x.txt"
+    local.write_bytes(b"x")
+    service = make_service(tmp_path, adb)
+    with pytest.raises(PathDenied):
+        service.upload(str(local), "/data/local", "x.txt", relative_dir="Mods")
+
+
+def test_upload_relative_dir_conflicts_with_file(tmp_path):
+    adb = FakeFileAdb()
+    adb.files["/sdcard/Mods"] = 1
+    local = tmp_path / "a.txt"
+    local.write_bytes(b"hello")
+    service = make_service(tmp_path, adb)
+    with pytest.raises(FileConflict):
+        service.upload(str(local), "/sdcard", "a.txt", relative_dir="Mods")
+
+
 def test_upload_outside_shared_storage_requires_root(tmp_path):
     adb = FakeFileAdb()
     adb.dirs.add("/data/local")

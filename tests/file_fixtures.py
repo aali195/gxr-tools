@@ -103,6 +103,12 @@ class FakeFileAdb:
             self.links.pop(path, None)
             self.dirs.discard(path)
             return ""
+        if "mkdir -p" in script:
+            path = self._path(script)
+            if path in self.files:
+                return "mkdir: 'x': File exists\n"
+            self.dirs.add(path)
+            return ""
         if "mkdir " in script:
             path = self._path(script)
             if path in self.dirs:

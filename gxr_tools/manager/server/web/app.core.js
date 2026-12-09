@@ -60,3 +60,64 @@ function openModal(id, cardClass, onClose, label) {
   return dialog;
 }
 
+function readDroppedEntryFile(entry, prefix) {
+  return new Promise((resolve, reject) => {
+    entry.file(
+      file => resolve({ file, relativePath: prefix + file.name }),
+      reject
+    );
+  });
+}
+
+function readDroppedDirectory(reader) {
+  return new Promise((resolve, reject) => {
+    const all = [];
+    const read = () => {
+      reader.readEntries(batch => {
+        if (!batch.length) {
+          resolve(all);
+          return;
+        }
+        all.push(...batch);
+        read();
+      }, reject);
+    };
+    read();
+  });
+}
+
+async function collectDroppedEntry(entry, prefix, out) {
+  if (entry.isFile) {
+    out.push(await readDroppedEntryFile(entry, prefix));
+    return;
+  }
+  if (entry.isDirectory) {
+    const children = await readDroppedDirectory(entry.createReader());
+    for (const child of children) {
+      await collectDroppedEntry(child, prefix + entry.name + "/", out);
+    }
+  }
+}
+
+async function collectDroppedFiles(event) {
+  const items = event.dataTransfer && event.dataTransfer.items;
+  if (!items || !items.length || typeof items[0].webkitGetAsEntry !== "function") {
+    const files = event.dataTransfer ? [...event.dataTransfer.files] : [];
+    return files.map(file => ({ file, relativePath: file.webkitRelativePath || file.name }));
+  }
+  const entries = [];
+  for (const item of items) {
+    const entry = item.webkitGetAsEntry();
+    if (entry) entries.push(entry);
+  }
+  if (!entries.length) {
+    const files = event.dataTransfer ? [...event.dataTransfer.files] : [];
+    return files.map(file => ({ file, relativePath: file.webkitRelativePath || file.name }));
+  }
+  const collected = [];
+  for (const entry of entries) {
+    await collectDroppedEntry(entry, "", collected);
+  }
+  return collected;
+}
+
