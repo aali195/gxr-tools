@@ -125,8 +125,6 @@ async def upload_file(
                 if size > files.max_upload_bytes:
                     raise HTTPException(status_code=413, detail=limit)
                 handle.write(chunk)
-        return await run_in_threadpool(
-            files.upload, str(temp_path), path, name, overwrite, relative_dir
-        )
+        return await run_in_threadpool(files.upload, str(temp_path), path, name, overwrite, relative_dir)
     finally:
         temp_path.unlink(missing_ok=True)

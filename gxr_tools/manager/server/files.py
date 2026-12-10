@@ -289,9 +289,7 @@ class FilesService:
         self._audit("root", extra={"enabled": self.root_enabled})
         return {"enabled": self.root_enabled}
 
-    def _prepare_upload_target(
-        self, remote_dir: str, relative_dir: str, name: str, root: bool
-    ) -> tuple[str, str]:
+    def _prepare_upload_target(self, remote_dir: str, relative_dir: str, name: str, root: bool) -> tuple[str, str]:
         """Resolve the upload destination and create missing relative folders."""
         directory = normalize_path(remote_dir)
         relative = normalize_relative_dir(relative_dir)
