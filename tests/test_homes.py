@@ -488,29 +488,6 @@ def test_snapshot_cache_reuses_and_can_be_invalidated(tmp_path, monkeypatch):
     assert calls["count"] == 2
 
 
-def test_snapshot_is_read_only_during_recording(tmp_path, monkeypatch):
-    import gxr_tools.manager.core.homes as homes_mod
-
-    service = _service(tmp_path)
-    service.busy_check = lambda: True
-    service._home_info = lambda: {"installed": False, "apk_path": "", "version_name": "", "version_code": None}  # type: ignore[method-assign]
-    monkeypatch.setattr(homes_mod, "root_info", lambda adb, active: {"active": False})
-    data = service.snapshot()
-    assert data["home"]["installed"] is False
-    assert data["environments"] == []
-
-
-def test_mutations_are_blocked_while_recording(tmp_path):
-    service = _service(tmp_path)
-    service.busy_check = lambda: True
-    with pytest.raises(HomeConflict):
-        service.deploy_sample(confirm=True)
-    with pytest.raises(HomeConflict):
-        service.remove_sample(confirm=True)
-    with pytest.raises(HomeConflict):
-        service.set_freeze(enabled=True, confirm=True)
-
-
 def test_root_command_errors_raise(tmp_path):
     class BadAdb:
         def shell(self, script, timeout=25.0):

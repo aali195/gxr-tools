@@ -8,7 +8,7 @@ from fastapi import APIRouter, HTTPException
 
 from gxr_tools.core.adb import AdbError
 
-from ..deps import IdleDep, SettingsDep
+from ..deps import SettingsDep
 from ..models import SettingUpdate
 
 log = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ def list_settings(settings: SettingsDep):
 
 
 @router.post("/api/settings/{setting_id}")
-def update_setting(setting_id: str, body: SettingUpdate, settings: SettingsDep, _idle: IdleDep):
+def update_setting(setting_id: str, body: SettingUpdate, settings: SettingsDep):
     try:
         if body.value is not None:
             return settings.set_value(setting_id, body.value)

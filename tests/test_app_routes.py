@@ -3,7 +3,6 @@ import re
 from fastapi.testclient import TestClient
 
 from gxr_tools.core.adb import AdbError
-from gxr_tools.core.recording_state import write_state
 from gxr_tools.manager.server.app import create_manager_app
 from gxr_tools.manager.server.deps import get_apps_service
 
@@ -127,7 +126,7 @@ def test_app_actions_require_token_and_confirmation(tmp_path):
     assert fake.action_calls[-1] == ("com.example.app", "disable", True)
 
 
-def test_app_actions_reject_unknown_action_and_recording(tmp_path):
+def test_app_actions_reject_unknown_action(tmp_path):
     client, _ = _client(tmp_path)
     headers = {"X-GXR-Profiler-Token": _token(client)}
 
@@ -139,13 +138,6 @@ def test_app_actions_reject_unknown_action_and_recording(tmp_path):
         ).status_code
         == 422
     )
-    write_state(True, label="test run")
-    response = client.post(
-        "/api/apps/com.example.app/action",
-        json={"action": "disable", "confirm": True},
-        headers=headers,
-    )
-    assert response.status_code == 409
 
 
 def test_app_actions_block_critical_packages(tmp_path):
@@ -190,7 +182,7 @@ def test_app_performance_requires_token_and_confirmation(tmp_path):
     assert fake.performance_calls[-1] == ("com.example.app", "90", "0.8", True)
 
 
-def test_app_performance_rejects_invalid_values_and_recording(tmp_path):
+def test_app_performance_rejects_invalid_values(tmp_path):
     client, _ = _client(tmp_path)
     headers = {"X-GXR-Profiler-Token": _token(client)}
 
@@ -206,14 +198,6 @@ def test_app_performance_rejects_invalid_values_and_recording(tmp_path):
         headers=headers,
     )
     assert response.status_code == 422
-
-    write_state(True, label="test run")
-    response = client.post(
-        "/api/apps/com.example.app/performance",
-        json={"fps": "90", "downscale": "0.8", "confirm": True},
-        headers=headers,
-    )
-    assert response.status_code == 409
 
 
 def test_app_performance_blocks_critical_packages(tmp_path):

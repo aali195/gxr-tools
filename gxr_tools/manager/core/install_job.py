@@ -35,8 +35,6 @@ class InstallJobMixin:
     ) -> dict:
         if not confirm:
             raise ValueError("confirmation is required")
-        if self.busy_check and self.busy_check():
-            raise PermissionError("cannot install packages while a recording is in progress")
         with self._job_lock:
             if self._job and self._job.get("status") == "running":
                 raise RuntimeError("an install is already running")
@@ -151,10 +149,6 @@ class InstallJobMixin:
             elif status == "error":
                 self._job["step"] = "Failed"
 
-    def _require_not_recording(self) -> None:
-        if self.busy_check and self.busy_check():
-            raise InstallStepError("a recording started; the install was stopped")
-
     def _run_job(
         self,
         job_id: str,
@@ -168,7 +162,6 @@ class InstallJobMixin:
             adb = self._adb()
             with self.device_lock:
                 for step_id, kind, payload in actions:
-                    self._require_not_recording()
                     current_step = step_id
                     self._set_step(job_id, step_id, "running")
                     if kind == "install":

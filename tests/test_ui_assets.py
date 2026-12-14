@@ -71,7 +71,7 @@ def test_manager_ui_contains_device_tools():
     html = _read(MANAGER_WEB / "index.html")
     js = "\n".join(_read(MANAGER_WEB / name) for name in MANAGER_JS_FILES)
     assert "GXR Manager" in html
-    assert 'id="recording-banner"' in html
+    assert 'id="recording-banner"' not in html
     assert 'id="device-banner"' in html
     assert 'id="device-connect-btn"' in html
     assert 'id="device-retry-btn"' in html
@@ -132,8 +132,8 @@ def test_manager_ui_contains_device_tools():
     assert "Disable setting" in js
     assert "OLED burn-in" in js
     assert "Test only" in js
-    assert "refreshRecordingStatus" in js
-    assert "/api/recording" in js
+    assert "refreshRecordingStatus" not in js
+    assert "/api/recording" not in js
     assert "renderLiveView" not in js
     assert "renderCompareView" not in js
 

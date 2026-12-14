@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
 from ...core.file_paths import normalize_relative_dir, validate_name
-from ..deps import FilesDep, IdleDep, TokenDep
+from ..deps import FilesDep, TokenDep
 from ..files import FilesService
 from ..models import (
     FileDeleteRequest,
@@ -42,7 +42,7 @@ def _upload_limit(files: FilesService) -> str:
 
 
 @router.get("/api/files")
-def list_files(files: FilesDep, _idle: IdleDep, path: str = Query("/sdcard", max_length=4096)):
+def list_files(files: FilesDep, path: str = Query("/sdcard", max_length=4096)):
     return files.list_dir(path)
 
 
@@ -50,7 +50,6 @@ def list_files(files: FilesDep, _idle: IdleDep, path: str = Query("/sdcard", max
 def download_file(
     files: FilesDep,
     _token: TokenDep,
-    _idle: IdleDep,
     path: str = Query(..., min_length=1, max_length=4096),
 ):
     stream, info, name = files.download(path)
@@ -58,38 +57,38 @@ def download_file(
 
 
 @router.post("/api/files/download-ticket")
-def create_download_ticket(body: FileDownloadTicketRequest, files: FilesDep, _idle: IdleDep):
+def create_download_ticket(body: FileDownloadTicketRequest, files: FilesDep):
     return files.create_download_ticket(body.path)
 
 
 @router.get("/api/files/download/{ticket}")
-def download_ticket(ticket: str, files: FilesDep, _idle: IdleDep):
+def download_ticket(ticket: str, files: FilesDep):
     stream, info, name = files.consume_download_ticket(ticket)
     return _stream_response(stream, info, name)
 
 
 @router.post("/api/files/root")
-def set_root(body: FileRootRequest, files: FilesDep, _idle: IdleDep):
+def set_root(body: FileRootRequest, files: FilesDep):
     return files.set_root(body.enabled)
 
 
 @router.post("/api/files/mkdir")
-def make_folder(body: FileMkdirRequest, files: FilesDep, _idle: IdleDep):
+def make_folder(body: FileMkdirRequest, files: FilesDep):
     return files.mkdir(body.path, body.name)
 
 
 @router.post("/api/files/rename")
-def rename_file(body: FileRenameRequest, files: FilesDep, _idle: IdleDep):
+def rename_file(body: FileRenameRequest, files: FilesDep):
     return files.rename(body.path, body.name)
 
 
 @router.post("/api/files/move")
-def move_files(body: FileMoveRequest, files: FilesDep, _idle: IdleDep):
+def move_files(body: FileMoveRequest, files: FilesDep):
     return files.move(body.paths, body.destination, body.overwrite)
 
 
 @router.post("/api/files/delete")
-def delete_files(body: FileDeleteRequest, files: FilesDep, _idle: IdleDep):
+def delete_files(body: FileDeleteRequest, files: FilesDep):
     return files.delete(body.paths, body.recursive, body.confirm)
 
 
@@ -97,7 +96,6 @@ def delete_files(body: FileDeleteRequest, files: FilesDep, _idle: IdleDep):
 async def upload_file(
     request: Request,
     files: FilesDep,
-    _idle: IdleDep,
     path: str = Query("/sdcard", max_length=4096),
     name: str = Query(..., min_length=1, max_length=255),
     subdir: str = Query("", max_length=4096),

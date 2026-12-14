@@ -6,9 +6,6 @@
 create folders, rename, move and delete. Normal reads and shared-storage writes need no root;
 enabling **Root** allows the same operations on system paths.
 
-> File operations are blocked while **GXR Profiler** is recording. This includes browsing and
-> downloads, so a transfer cannot skew a run.
-
 ## Quick start
 
 1. Connect the headset and open **GXR Manager > Files**.
@@ -50,7 +47,7 @@ and verifies `su -c id`; operations then use `su -c`. The protected list above s
 
 ## Safety
 
-- Every operation is checked against the protected list and the current recording state.
+- Every operation is checked against the protected list.
 - Names and paths are validated and shell-quoted.
 - Mutations are appended to `reports/files/file-actions.jsonl` with the action, paths and root state.
 - File management is not available in offline HTML reports.
@@ -61,6 +58,5 @@ and verifies `su -c id`; operations then use `su -c`. The protected list above s
 |---|---|
 | `no adb device` | Reconnect wireless ADB; see [device selection](CLI.md#device-selection). |
 | `permission denied` | Enable **Root** for that path, or choose a folder under `/sdcard`. |
-| `file operations are blocked while GXR Profiler is recording` | Stop the recording, then press **Refresh**. |
 | A folder download is refused | Folders are not downloaded recursively; open the folder and select files. |
 | Upload fails with a size error | The file is over 8 GB; use the Installer for large APK/OBB sets. |

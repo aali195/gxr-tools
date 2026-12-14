@@ -3,7 +3,7 @@ import zipfile
 
 import pytest
 
-from tools.package_release import CLI_EXECUTABLES, GUI_EXECUTABLES, package_release
+from tools.package_release import CLI_DIRNAME, CLI_EXECUTABLES, GUI_EXECUTABLES, package_release
 
 
 def _make_dist(tmp_path):
@@ -35,13 +35,25 @@ def test_package_release_groups_cli_files_and_checksums(tmp_path):
         ]
         lines = archive.read("CLI-SHA256SUMS.txt").decode("ascii").splitlines()
         for name in CLI_EXECUTABLES:
-            assert f"{_digest(dist / name)}  {name}" in lines
+            assert f"{_digest(dist / CLI_DIRNAME / name)}  {name}" in lines
+            assert not (dist / name).exists()
+            assert (dist / CLI_DIRNAME / name).is_file()
         assert archive.read("CLI-README.txt").decode("utf-8").strip() == "CLI readme"
 
     top_level = result["checksums"].read_text(encoding="ascii").splitlines()
     for name in GUI_EXECUTABLES:
         assert f"{_digest(dist / name)}  {name}" in top_level
     assert f"{_digest(result['zip'])}  {result['zip'].name}" in top_level
+
+
+def test_package_release_accepts_cli_builds_already_moved(tmp_path):
+    dist, readme = _make_dist(tmp_path)
+    package_release(dist, "v2.1.0", readme)
+
+    result = package_release(dist, "v2.1.0", readme)
+    assert result["zip"].is_file()
+    assert result["checksums"].is_file()
+    assert all((dist / CLI_DIRNAME / name).is_file() for name in CLI_EXECUTABLES)
 
 
 @pytest.mark.parametrize("missing", ["gxr-profiler.exe", "gxr-manager-cli.exe"])

@@ -37,10 +37,9 @@ gxr-manager ui --browser
 gxr-home-creator ui --browser
 ```
 
-The profiler and manager share `recording.json` when launched from the same folder. The default
-ports are 8765, 8766 and 8768; if one is taken the app uses the next free port and prints the actual
-URL. Use `--port` to choose a starting port, or `--no-open` to print the URL without launching a
-browser.
+The default ports are 8765, 8766 and 8768; if one is taken the app uses the next free port and prints
+the actual URL. Use `--port` to choose a starting port, or `--no-open` to print the URL without
+launching a browser.
 
 `--browser` is the supported Linux UI. Without it the app tries pywebview and falls back to the
 browser; native windows are not supported by default.
@@ -65,12 +64,10 @@ gxr-tools/
   reports/
   homes/
   settings.json
-  recording.json
 ```
 
-These are ignored by git. To use another folder, set `GXR_RUNTIME_DIR` for both the profiler and
-manager. The profiler also accepts `--runs-dir` and `--out`; `GXR_STATE_DIR` can relocate only the
-recording marker.
+These are ignored by git. To use another folder, set `GXR_RUNTIME_DIR`. The profiler also accepts
+`--runs-dir` and `--out`.
 
 ## ADB
 

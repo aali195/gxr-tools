@@ -4,7 +4,6 @@ import pytest
 
 from gxr_tools.manager.core.file_errors import (
     ConfirmationRequired,
-    DeviceBusy,
     FileConflict,
     FileMissing,
     FilesUnavailable,
@@ -18,12 +17,11 @@ from gxr_tools.manager.server.files import FilesService
 from .file_fixtures import FakeFileAdb
 
 
-def make_service(tmp_path, adb, root=False, busy=None):
+def make_service(tmp_path, adb, root=False):
     service = FilesService(
         serial="fake",
         reports_dir=str(tmp_path / "reports"),
         adb_factory=lambda **kwargs: adb,
-        busy_check=busy,
         staging_dir=str(tmp_path / "staging"),
     )
     if root:
@@ -51,12 +49,6 @@ def test_list_dir_reports_permission_denied(tmp_path):
     service = make_service(tmp_path, FakeFileAdb(permission_denied=True))
     with pytest.raises(PathDenied):
         service.list_dir("/private")
-
-
-def test_blocked_while_recording(tmp_path):
-    service = make_service(tmp_path, FakeFileAdb(), busy=lambda: True)
-    with pytest.raises(DeviceBusy):
-        service.list_dir("/sdcard")
 
 
 def test_download_streams_binary_data(tmp_path):

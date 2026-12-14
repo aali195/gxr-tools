@@ -16,12 +16,8 @@ For normal desktop use, download the three GUI executables instead:
 Extraction
 ----------
 
-Extract these files into the same folder as the GUI executables if you want the
-profiler CLI recording lock to be shared with GXR Manager. If you extract them
-elsewhere, set GXR_STATE_DIR to the folder containing recording.json.
-
-The profiler CLI also writes runs and reports next to its executable. Use
-GXR_RUNTIME_DIR to choose a different runtime folder.
+Extract these files anywhere. The profiler CLI writes runs and reports next to
+its executable; use GXR_RUNTIME_DIR to choose a different runtime folder.
 
 Examples
 --------

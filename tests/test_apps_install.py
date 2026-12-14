@@ -12,12 +12,11 @@ from gxr_tools.manager.server.app_install import InstallManager
 from .install_fixtures import FakeInstallAdb, build_apk, build_xapk
 
 
-def _manager(tmp_path, adb, busy_check=None):
+def _manager(tmp_path, adb):
     return InstallManager(
         serial="fake",
         reports_dir=str(tmp_path / "reports"),
         staging_dir=str(tmp_path / "staging"),
-        busy_check=busy_check,
         adb_factory=lambda serial=None: adb,
     )
 
@@ -341,15 +340,13 @@ def test_staged_files_cannot_be_removed_during_an_install(tmp_path):
         manager.clear()
 
 
-def test_recording_and_confirmation_block_install(tmp_path):
+def test_install_requires_confirmation(tmp_path):
     adb = FakeInstallAdb()
-    manager = _manager(tmp_path, adb, busy_check=lambda: True)
+    manager = _manager(tmp_path, adb)
     apk = build_apk(tmp_path / "base.apk", "com.example.game").read_bytes()
     item = _stage(manager, "base.apk", apk)[0]
     with pytest.raises(ValueError, match="confirmation"):
         manager.start([item["id"]], {}, {}, confirm=False)
-    with pytest.raises(PermissionError, match="recording"):
-        manager.start([item["id"]], {}, {}, confirm=True)
 
 
 def test_upload_name_validation(tmp_path):

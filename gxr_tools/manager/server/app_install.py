@@ -48,7 +48,6 @@ class InstallManager(InstallPlanMixin, InstallJobMixin):
         reports_dir: str | None = None,
         user: int = 0,
         staging_dir: str | None = None,
-        busy_check: Callable[[], bool] | None = None,
         adb_factory: Callable[..., AdbClient] = RealAdb,
         device_lock: threading.Lock | None = None,
     ) -> None:
@@ -62,7 +61,6 @@ class InstallManager(InstallPlanMixin, InstallJobMixin):
             # Keep each running manager in its own staging folder so a second
             # window cannot clear files that belong to an active install.
             self.staging_root = runtime_dir() / "apps-staging" / str(os.getpid())
-        self.busy_check = busy_check
         self.adb_factory = adb_factory
         self.device_lock = device_lock or threading.Lock()
         self._lock = threading.Lock()

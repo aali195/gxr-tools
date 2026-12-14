@@ -3,7 +3,6 @@ import re
 from fastapi.testclient import TestClient
 
 from gxr_tools.core.adb import AdbError
-from gxr_tools.core.recording_state import write_state
 from gxr_tools.manager.server.app import create_manager_app
 from gxr_tools.manager.server.deps import get_settings_service
 
@@ -70,7 +69,7 @@ def test_settings_routes_accept_choice_values(tmp_path):
     assert settings.calls == [("guardian_radius", "1")]
 
 
-def test_settings_routes_reject_invalid_and_recording(tmp_path):
+def test_settings_routes_reject_invalid(tmp_path):
     client, _settings = _client(tmp_path)
     headers = {"X-GXR-Profiler-Token": _token(client)}
     assert client.post("/api/settings/missing", json={"enabled": True}, headers=headers).status_code == 400
@@ -82,16 +81,6 @@ def test_settings_routes_reject_invalid_and_recording(tmp_path):
             headers=headers,
         ).status_code
         == 422
-    )
-
-    write_state(True, label="test run")
-    assert (
-        client.post(
-            "/api/settings/hide_recording_indicator",
-            json={"enabled": True},
-            headers=headers,
-        ).status_code
-        == 409
     )
 
 

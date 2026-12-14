@@ -40,12 +40,10 @@ class SettingsService:
         serial: str | None = None,
         reports_dir: str | None = None,
         adb_factory: Callable[..., AdbClient] = RealAdb,
-        busy_check: Callable[[], bool] | None = None,
     ) -> None:
         self.serial = serial
         self.reports_dir = reports_dir or str(Path(default_reports_dir()) / "settings")
         self.adb_factory = adb_factory
-        self.busy_check = busy_check
         self.lock = threading.Lock()
 
     def _adb(self) -> AdbClient:
@@ -95,10 +93,6 @@ class SettingsService:
                 sections.append({**section, "settings": items})
             return {"sections": sections, "checked_at": datetime.now(UTC).isoformat()}
 
-    def _require_idle(self) -> None:
-        if self.busy_check and self.busy_check():
-            raise RuntimeError("the profiler is recording; device changes are blocked")
-
     def _run_commands(self, adb: AdbClient, commands: tuple[str, ...]) -> tuple[bool, list[str]]:
         output = []
         ok = True
@@ -120,10 +114,8 @@ class SettingsService:
         definition = get_setting_definition(setting_id)
         if definition.kind == SETTING_KIND_CHOICE:
             raise ValueError(f"setting requires a value: {setting_id}")
-        self._require_idle()
         commands = definition.apply_commands if enabled else definition.revert_commands
         with self.lock:
-            self._require_idle()
             adb = self._adb()
             command_ok, output = self._run_commands(adb, commands)
             status = self._read_setting(adb, definition)
@@ -158,9 +150,7 @@ class SettingsService:
         option = next((item for item in definition.options if item.value == value), None)
         if option is None:
             raise ValueError(f"invalid value for {setting_id}: {value}")
-        self._require_idle()
         with self.lock:
-            self._require_idle()
             adb = self._adb()
             command_ok, output = self._run_commands(adb, option.commands)
             status = self._read_setting(adb, definition)

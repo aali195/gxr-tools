@@ -21,19 +21,15 @@ Use **GXR Profiler** instead for timed recordings, before/after comparisons and 
 
 ## Running both apps
 
-Keep the profiler and manager in the same folder. The profiler writes a `recording.json` heartbeat
-while a run is active; the manager reads it and blocks device-changing actions in Apps, Installer and
-Settings while the profiler records.
-
 Both apps use ADB independently. The manager handles device-changing actions; the profiler only reads
-telemetry, so they can run together safely. See the [CLI device-selection notes](CLI.md#device-selection)
-for the Connect headset flow and CLI recording-lock setup.
+telemetry, so they can run together. See the [CLI device-selection notes](CLI.md#device-selection) for
+the Connect headset flow.
 
 ## Device-change safety
 
 - Apps, Installer and Settings only run after an explicit action in the local UI, with the local API
   token and a confirmation flag in the request.
-- Every action is blocked while GXR Profiler is recording.
+- Stop GXR Profiler before changing the device if you need a comparable run.
 - Critical system packages cannot be installed over, disabled, removed for user 0 or uninstalled.
   Stock packages are removed for user 0 only; the system image is never edited.
 - Package IDs and setting IDs are validated against built-in definitions. There are no free-form

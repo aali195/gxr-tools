@@ -13,7 +13,6 @@ from gxr_tools.core.adb import (
 )
 from gxr_tools.core.columns import COOLDOWN_SENSORS
 from gxr_tools.core.paths import default_runs_dir
-from gxr_tools.core.recording_state import RecordingMarker
 
 from ..core.models import RunConfig
 
@@ -116,24 +115,17 @@ def record(
     except (ValueError, OSError) as exc:
         _fail(str(exc))
     tui.say(f"GXR Profiler recording '{name}' on {serial}")
-    marker = RecordingMarker()
-    status = "done"
     failure: AdbError | None = None
-    marker.start(name)
     try:
         try:
             rec.run()
         except KeyboardInterrupt:
-            status = "stopped"
             tui.say("Stopping...")
         except AdbError as exc:
-            status = "error"
             failure = exc
         except Exception:
-            status = "error"
             raise
     finally:
-        marker.stop(status=status)
         tui.stop()
     if failure is not None:
         _fail(str(failure))

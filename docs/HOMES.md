@@ -99,8 +99,7 @@ until you switch to another environment in the headset picker.
 
 ## Safety
 
-- Every action is confirmed in the local UI and blocked while GXR Profiler is
-  recording.
+- Every action is confirmed in the local UI.
 - Confirmation dialogs list the exact `adb`/`su` commands. Runtime values such as
   `<id>`, `<stamp>`, `<owner>:<group>`, `<SELinux context>`, `<backup>`,
   `<staging>` and `<pid>` are placeholders; the list updates when the freeze

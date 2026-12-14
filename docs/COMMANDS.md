@@ -276,8 +276,7 @@ separate. See [crash & soft-reboot logs](gxr-findings/crash-logs.md).
 ## GXR Manager > Apps (package management)
 
 The Apps tool first reads package state, then optionally runs one confirmed action. The list
-read is read-only; actions are explicit user changes and are blocked while a recording is in
-progress. See the [Apps & services guide](APPS.md).
+read is read-only; actions are explicit user changes. See the [Apps & services guide](APPS.md).
 
 List and metadata reads:
 
@@ -348,9 +347,9 @@ system image is never edited.
 
 ## GXR Manager > Settings
 
-Settings reads and writes are blocked during a recording. Behaviour, warnings, defaults and the exact
-per-setting commands are in the [Settings guide](SETTINGS.md). Hidden-key provenance and keys that
-are not exposed are in [Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md).
+Behaviour, warnings, defaults and the exact per-setting commands are in the
+[Settings guide](SETTINGS.md). Hidden-key provenance and keys that are not exposed are in
+[Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md).
 
 | Group | Keys | Commands |
 |---|---|---|

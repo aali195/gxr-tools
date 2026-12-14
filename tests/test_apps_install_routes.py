@@ -2,7 +2,6 @@ import re
 
 from fastapi.testclient import TestClient
 
-from gxr_tools.core.recording_state import write_state
 from gxr_tools.manager.server.app import create_manager_app
 from gxr_tools.manager.server.apps import AppsService
 from gxr_tools.manager.server.deps import get_apps_service
@@ -96,7 +95,7 @@ def test_install_stage_rejects_bad_names_and_bodies(tmp_path):
     assert response.status_code == 400
 
 
-def test_install_start_requires_confirmation_and_blocks_recording(tmp_path):
+def test_install_start_requires_confirmation(tmp_path):
     client, _ = _client(tmp_path)
     headers = {"X-GXR-Profiler-Token": _token(client)}
     apk = build_apk(tmp_path / "game.apk", "com.example.game").read_bytes()
@@ -113,14 +112,6 @@ def test_install_start_requires_confirmation_and_blocks_recording(tmp_path):
         headers=headers,
     )
     assert response.status_code == 400
-
-    write_state(True, label="test run")
-    response = client.post(
-        "/api/apps/install",
-        json={"items": [staged["id"]], "confirm": True},
-        headers=headers,
-    )
-    assert response.status_code == 409
 
 
 def test_install_status_unknown_job(tmp_path):

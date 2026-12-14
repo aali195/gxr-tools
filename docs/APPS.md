@@ -83,7 +83,7 @@ verified with `stat`.
   at startup. A failed install keeps them so **Retry** does not require uploading again.
 - Reloading the page restores the staged list and current install job from the local server. The job
   itself is in memory, so restarting the profiler loses its status.
-- Installs are blocked while a recording is running and while another install is in progress.
+- Installs are blocked while another install is in progress.
 - Critical packages cannot be installed over or targeted by an OBB push.
 - Archive entries with absolute paths, `..`, encryption, or too many files are rejected.
 - APKs are **not** scanned for malware. Android's signature check is the final authority; only
@@ -220,7 +220,6 @@ the XR launcher, network stack, Wi-Fi overlays, `com.qualcomm.*` and `vendor.*` 
 
 - **Disable**, **Remove for user 0** and **Uninstall** are blocked for critical packages.
 - **Enable** and **Restore** remain available so a previously changed package can be recovered.
-- All actions are blocked while a recording is in progress.
 
 ## Root details (optional)
 

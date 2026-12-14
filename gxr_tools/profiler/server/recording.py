@@ -8,7 +8,6 @@ from collections import deque
 
 from gxr_tools.core.adb import AdbError, RealAdb, resolve_serial_ready
 from gxr_tools.core.naming import validate_run_name
-from gxr_tools.core.recording_state import RecordingMarker
 
 from ..capture.recorder import Recorder
 from ..core.models import RunConfig
@@ -34,7 +33,6 @@ class RecordManager:
         self.profile = ""
         self.recorder: Recorder | None = None
         self.thread: threading.Thread | None = None
-        self.recording = RecordingMarker()
 
     def _on_sample(self, event) -> None:
         with self.lock:
@@ -74,8 +72,6 @@ class RecordManager:
             self.profile = cfg.profile
             self.recorder = recorder
 
-        self.recording.start(cfg.name)
-
         def _run() -> None:
             status = "error"
             try:
@@ -87,13 +83,11 @@ class RecordManager:
                 with self.lock:
                     self.elapsed = max(self.elapsed, float(getattr(recorder, "recording_elapsed_s", 0.0) or 0.0))
                     self.status = status
-                self.recording.stop(status=status)
 
         try:
             self.thread = threading.Thread(target=_run, name="recorder", daemon=True)
             self.thread.start()
         except Exception:
-            self.recording.stop(status="error", error="could not start recording thread")
             with self.lock:
                 self.status = "error"
             raise
@@ -107,7 +101,6 @@ class RecordManager:
         thread = self.thread
         if thread is not None and thread.is_alive():
             thread.join(timeout=timeout)
-        self.recording.stop(status="shutdown")
 
     def state(self) -> dict:
         with self.lock:

@@ -279,12 +279,10 @@ class HomesService:
         serial: str | None = None,
         reports_dir: str | None = None,
         adb_factory: Callable[..., AdbClient] = RealAdb,
-        busy_check: Callable[[], bool] | None = None,
     ) -> None:
         self.serial = serial
         self.reports_dir = reports_dir or str(Path(default_reports_dir()) / "homes")
         self.adb_factory = adb_factory
-        self.busy_check = busy_check
         self.sample_dir = Path(__file__).resolve().parents[1] / "samples" / "blackvoid"
         self.backup_dir = Path(runtime_dir()) / "homes" / "backups"
         self.staging_dir = Path(runtime_dir()) / "homes" / "staging" / str(os.getpid())
@@ -372,10 +370,6 @@ class HomesService:
             raise HomeUnavailable(str(exc)) from exc
         if proc.returncode != 0 or "error" in (proc.stderr or "").lower():
             raise HomeUnavailable((proc.stderr or proc.stdout or "adb push failed").strip())
-
-    def _require_idle(self) -> None:
-        if self.busy_check and self.busy_check():
-            raise HomeConflict("home changes are blocked while GXR Profiler is recording")
 
     def _require_root(self) -> dict:
         try:
@@ -1150,7 +1144,6 @@ class HomesService:
 
     @_serialized
     def deploy_sample(self, *, confirm: bool = False, freeze: bool = True, open_picker: bool = True) -> dict:
-        self._require_idle()
         if not confirm:
             raise HomeConflict("deployment requires confirmation")
         if not self._require_root().get("active"):
@@ -1187,7 +1180,6 @@ class HomesService:
         open_picker: bool = True,
     ) -> dict:
         """Deploy an APK built by the 360/3D creator."""
-        self._require_idle()
         if not confirm:
             raise HomeConflict("deployment requires confirmation")
         if not self._require_root().get("active"):
@@ -1398,7 +1390,6 @@ class HomesService:
         label: str,
     ) -> dict:
         self._invalidate_snapshot()
-        self._require_idle()
         if not confirm:
             raise HomeConflict("removal requires confirmation")
         self._require_root()
@@ -1469,7 +1460,6 @@ class HomesService:
     @_serialized
     def set_freeze(self, *, enabled: bool, confirm: bool = False) -> dict:
         self._invalidate_snapshot()
-        self._require_idle()
         if not confirm:
             raise HomeConflict("changing the store-refresh freeze requires confirmation")
         self._require_root()
@@ -1517,7 +1507,6 @@ class HomesService:
 
     @_serialized
     def open_picker(self) -> dict:
-        self._require_idle()
         return self._open_picker()
 
     # ------------------------------------------------------------------ plans

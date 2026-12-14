@@ -401,7 +401,7 @@ as Settings toggles; they need their module/service after each rooted startup.
 
 ## Safety
 
-- Changes are blocked while a recording runs, require the local API token, and are appended to
+- Changes require the local API token and are appended to
   `reports/settings/setting-actions.jsonl`. Settings are not available in offline HTML reports.
   See [device-change safety](MANAGER.md#device-change-safety).
 - Settings use normal shell commands; only the performance-policy and fixed Home Space Mode rate

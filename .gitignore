@@ -19,7 +19,6 @@ htmlcov/
 .mypy_cache/
 .idea/
 .vscode/
-/recording.json
 /settings.json
 /platform-tools/
 /homes/

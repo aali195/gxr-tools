@@ -18,7 +18,6 @@ from gxr_tools.core.paths import default_reports_dir, runtime_dir
 from ..core.file_entries import entry_to_dict, parse_ls_listing
 from ..core.file_errors import (
     ConfirmationRequired,
-    DeviceBusy,
     FileConflict,
     FileMissing,
     FileOperationError,
@@ -68,13 +67,11 @@ class FilesService:
         serial: str | None = None,
         reports_dir: str | None = None,
         adb_factory: Callable[..., AdbClient] = RealAdb,
-        busy_check: Callable[[], bool] | None = None,
         staging_dir: str | None = None,
     ) -> None:
         self.serial = serial
         self.reports_dir = reports_dir or str(Path(default_reports_dir()) / "files")
         self.adb_factory = adb_factory
-        self.busy_check = busy_check
         self.root_enabled = False
         self.max_upload_bytes = MAX_UPLOAD_BYTES
         self.staging_dir = staging_dir or str(Path(runtime_dir()) / "files-staging" / str(os.getpid()))
@@ -99,10 +96,6 @@ class FilesService:
 
     def _adb(self) -> AdbClient:
         return self.adb_factory(serial=resolve_serial_ready(self.serial))
-
-    def _ensure_idle(self) -> None:
-        if self.busy_check and self.busy_check():
-            raise DeviceBusy("file operations are blocked while GXR Profiler is recording")
 
     # ------------------------------------------------------------------- shell
 
@@ -195,7 +188,6 @@ class FilesService:
         return {"kind": kind, "size": size, "modified": modified}
 
     def list_dir(self, path: str) -> dict:
-        self._ensure_idle()
         root = self.root_enabled
         normalized = normalize_path(path)
         display = normalized if normalized.endswith("/") else normalized + "/"
@@ -218,7 +210,6 @@ class FilesService:
         }
 
     def download(self, path: str) -> tuple[DownloadStream, dict, str]:
-        self._ensure_idle()
         root = self.root_enabled
         normalized = normalize_path(path)
         info = self._stat(normalized, root=root, follow=True)
@@ -232,7 +223,6 @@ class FilesService:
 
     def create_download_ticket(self, path: str) -> dict:
         """Create a short-lived, one-use URL for a native browser download."""
-        self._ensure_idle()
         root = self.root_enabled
         normalized = normalize_path(path)
         info = self._stat(normalized, root=root, follow=True)
@@ -276,7 +266,6 @@ class FilesService:
     # ------------------------------------------------------------------- write
 
     def set_root(self, enabled: bool) -> dict:
-        self._ensure_idle()
         if enabled:
             try:
                 output = self._adb().shell("su -c id", timeout=10)
@@ -316,7 +305,6 @@ class FilesService:
         overwrite: bool = False,
         relative_dir: str = "",
     ) -> dict:
-        self._ensure_idle()
         root = self.root_enabled
         directory, target = self._prepare_upload_target(remote_dir, relative_dir, name, root)
         if self._stat(directory, root=root)["kind"] != "dir":
@@ -358,7 +346,6 @@ class FilesService:
         return {"path": target, "name": name, "size": size}
 
     def mkdir(self, parent: str, name: str) -> dict:
-        self._ensure_idle()
         root = self.root_enabled
         target = join_path(parent, name)
         ensure_mutable(target)
@@ -378,7 +365,6 @@ class FilesService:
         return {"path": target, "name": name}
 
     def rename(self, path: str, name: str) -> dict:
-        self._ensure_idle()
         root = self.root_enabled
         source = normalize_path(path)
         ensure_mutable(source)
@@ -404,7 +390,6 @@ class FilesService:
         return {"from": source, "to": target}
 
     def move(self, paths: list[str], destination: str, overwrite: bool = False) -> list[dict]:
-        self._ensure_idle()
         root = self.root_enabled
         dest = normalize_path(destination)
         ensure_mutable(dest)
@@ -452,7 +437,6 @@ class FilesService:
         return results
 
     def delete(self, paths: list[str], recursive: bool = False, confirm_text: str = "") -> list[dict]:
-        self._ensure_idle()
         root = self.root_enabled
         if root and (confirm_text or "").strip().upper() != "DELETE":
             raise ConfirmationRequired("type DELETE to remove files with root access")

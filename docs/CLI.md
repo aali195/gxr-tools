@@ -7,10 +7,6 @@ The packaged terminal builds are `gxr-profiler-cli.exe`, `gxr-manager-cli.exe` a
 `gxr-tools-cli-<version>.zip`; the main release downloads are the three GUI executables. After
 `pip install -e .` the commands are `gxr-profiler`, `gxr-manager` and `gxr-home-creator`.
 
-Extract the CLI ZIP into the same folder as the GUI executables to share the profiler recording lock
-with GXR Manager. If the CLI files live elsewhere, set `GXR_STATE_DIR` to the folder containing
-`recording.json`.
-
 ## GXR Profiler CLI
 
 ### Commands
@@ -67,7 +63,7 @@ The manager has a small CLI for opening the UI and checking the connection state
 
 ```bash
 gxr-manager-cli.exe ui        # open the manager UI
-gxr-manager-cli.exe status    # devices + whether the profiler is recording
+gxr-manager-cli.exe status    # list connected devices
 gxr-manager ui                # installed/source command
 ```
 

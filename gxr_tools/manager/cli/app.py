@@ -5,7 +5,6 @@ from __future__ import annotations
 import typer
 
 from gxr_tools.core.adb import AdbError, list_devices
-from gxr_tools.core.recording_state import read_state
 
 app = typer.Typer(
     add_completion=False,
@@ -29,7 +28,7 @@ def ui(
 
 @app.command()
 def status() -> None:
-    """Show connected devices and whether the profiler is recording."""
+    """Show connected devices."""
     try:
         devices = list_devices()
     except AdbError as exc:
@@ -37,13 +36,6 @@ def status() -> None:
         raise typer.Exit(1) from exc
     for serial, state in devices:
         typer.echo(f"{serial}\t{state}")
-    recording = read_state()
-    if recording.get("active"):
-        typer.echo(f"profiler recording: {recording.get('label') or 'yes'}")
-    elif recording.get("stale"):
-        typer.echo("profiler recording state is stale")
-    else:
-        typer.echo("profiler recording: no")
 
 
 def main(argv: list[str] | None = None) -> None:

@@ -12,7 +12,7 @@ from gxr_tools.core.adb import AdbError
 from ...core.file_errors import FileOperationError
 from ...core.home_library import HomeImportError
 from ...core.homes import HomeOperationError
-from ..deps import HomeLibraryDep, HomesDep, IdleDep
+from ..deps import HomeLibraryDep, HomesDep
 from ..models import (
     HomeActionRequest,
     HomeExportRequest,
@@ -48,7 +48,7 @@ def list_homes(homes: HomesDep):
 
 
 @router.post("/api/homes/sample/deploy")
-def deploy_sample(body: HomeActionRequest, homes: HomesDep, _idle: IdleDep):
+def deploy_sample(body: HomeActionRequest, homes: HomesDep):
     try:
         return homes.deploy_sample(
             confirm=body.confirm,
@@ -60,7 +60,7 @@ def deploy_sample(body: HomeActionRequest, homes: HomesDep, _idle: IdleDep):
 
 
 @router.post("/api/homes/sample/remove")
-def remove_sample(body: HomeActionRequest, homes: HomesDep, _idle: IdleDep):
+def remove_sample(body: HomeActionRequest, homes: HomesDep):
     try:
         return homes.remove_sample(confirm=body.confirm)
     except Exception as exc:
@@ -68,7 +68,7 @@ def remove_sample(body: HomeActionRequest, homes: HomesDep, _idle: IdleDep):
 
 
 @router.post("/api/homes/freeze")
-def set_freeze(body: HomeFreezeRequest, homes: HomesDep, _idle: IdleDep):
+def set_freeze(body: HomeFreezeRequest, homes: HomesDep):
     try:
         return homes.set_freeze(enabled=body.enabled, confirm=body.confirm)
     except Exception as exc:
@@ -76,7 +76,7 @@ def set_freeze(body: HomeFreezeRequest, homes: HomesDep, _idle: IdleDep):
 
 
 @router.post("/api/homes/remove")
-def remove_environment(body: HomeRemoveRequest, homes: HomesDep, _idle: IdleDep):
+def remove_environment(body: HomeRemoveRequest, homes: HomesDep):
     try:
         return homes.remove_environment(package=body.package, confirm=body.confirm)
     except Exception as exc:
@@ -98,7 +98,7 @@ def plan_home_change(body: HomePlanRequest, homes: HomesDep):
 
 
 @router.post("/api/homes/import/upload")
-async def upload_import(request: Request, library: HomeLibraryDep, _idle: IdleDep):
+async def upload_import(request: Request, library: HomeLibraryDep):
     try:
         data = await request.body()
         return library.preview(data, request.headers.get("x-gxr-filename", ""))
@@ -120,7 +120,7 @@ def import_thumbnail(library: HomeLibraryDep, import_id: str):
 
 
 @router.post("/api/homes/import/deploy")
-def deploy_import(body: HomeImportDeployRequest, library: HomeLibraryDep, _idle: IdleDep):
+def deploy_import(body: HomeImportDeployRequest, library: HomeLibraryDep):
     try:
         return library.deploy(
             body.import_id,
@@ -141,7 +141,7 @@ def list_exports(library: HomeLibraryDep):
 
 
 @router.post("/api/homes/exports/stage")
-def stage_export(body: HomeExportRequest, library: HomeLibraryDep, _idle: IdleDep):
+def stage_export(body: HomeExportRequest, library: HomeLibraryDep):
     try:
         return library.stage_export(body.name)
     except Exception as exc:
@@ -178,7 +178,7 @@ def delete_library_item(body: HomeRemoveRequest, library: HomeLibraryDep):
 
 
 @router.post("/api/homes/open-picker")
-def open_picker(homes: HomesDep, _idle: IdleDep):
+def open_picker(homes: HomesDep):
     try:
         return homes.open_picker()
     except Exception as exc:

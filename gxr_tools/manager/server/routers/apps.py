@@ -14,7 +14,7 @@ from starlette.concurrency import run_in_threadpool
 
 from gxr_tools.core.adb import AdbError
 
-from ..deps import AppsDep, IdleDep
+from ..deps import AppsDep
 from ..models import AppActionRequest, AppPerformanceRequest, InstallPreviewRequest, InstallRequest
 
 log = logging.getLogger(__name__)
@@ -48,7 +48,7 @@ def app_detail(package: str, apps: AppsDep, root: bool = False):
 
 
 @router.post("/api/apps/{package}/action")
-def app_action(package: str, body: AppActionRequest, apps: AppsDep, _idle: IdleDep):
+def app_action(package: str, body: AppActionRequest, apps: AppsDep):
     try:
         return apps.run_action(package, body.action, confirm=body.confirm)
     except PermissionError as exc:
@@ -67,7 +67,7 @@ def app_action(package: str, body: AppActionRequest, apps: AppsDep, _idle: IdleD
 
 
 @router.post("/api/apps/{package}/performance")
-def app_performance(package: str, body: AppPerformanceRequest, apps: AppsDep, _idle: IdleDep):
+def app_performance(package: str, body: AppPerformanceRequest, apps: AppsDep):
     try:
         return apps.set_game_override(package, body.fps, body.downscale, confirm=body.confirm)
     except PermissionError as exc:
@@ -193,7 +193,7 @@ def preview_install(body: InstallPreviewRequest, apps: AppsDep):
 
 
 @router.post("/api/apps/install")
-def start_install(body: InstallRequest, apps: AppsDep, _idle: IdleDep):
+def start_install(body: InstallRequest, apps: AppsDep):
     try:
         return apps.install.start(
             body.items,

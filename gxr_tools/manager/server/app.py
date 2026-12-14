@@ -17,7 +17,6 @@ from gxr_tools.core.app_settings import AppSettings
 from gxr_tools.core.device_connection import DeviceConnectionService
 from gxr_tools.core.device_connection import router as device_router
 from gxr_tools.core.paths import default_reports_dir
-from gxr_tools.core.recording_state import is_recording
 from gxr_tools.core.server import (
     asset_version,
     can_open_browser,
@@ -33,7 +32,7 @@ from .debug import DebugManager
 from .files import FilesService
 from .home_library import HomeLibraryService
 from .homes import HomesService
-from .routers import apps, debug, files, homes, recording, settings
+from .routers import apps, debug, files, homes, settings
 from .settings import SettingsService
 from .web_modules import MANAGER_JS_FILES
 
@@ -54,17 +53,14 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
 
     app = FastAPI(title="GXR Manager", lifespan=lifespan)
     app.state.token = secrets.token_urlsafe(24)
-    app.state.apps = AppsService(
-        serial,
-        busy_check=is_recording,
-    )
-    app.state.settings = SettingsService(serial, busy_check=is_recording)
+    app.state.apps = AppsService(serial)
+    app.state.settings = SettingsService(serial)
     app.state.debug = DebugManager(serial, os.path.join(default_reports_dir(), "debug"))
-    app.state.files = FilesService(serial, busy_check=is_recording)
-    app.state.homes = HomesService(serial, busy_check=is_recording)
+    app.state.files = FilesService(serial)
+    app.state.homes = HomesService(serial)
     app.state.home_library = HomeLibraryService(app.state.homes)
-    app.state.settings = AppSettings()
-    app.state.device = DeviceConnectionService(serial, app.state.settings)
+    app.state.app_settings = AppSettings()
+    app.state.device = DeviceConnectionService(serial, app.state.app_settings)
 
     app.include_router(device_router)
     app.include_router(apps.router)
@@ -72,7 +68,6 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
     app.include_router(debug.router)
     app.include_router(files.router)
     app.include_router(homes.router)
-    app.include_router(recording.router)
     app.mount("/common", StaticFiles(directory=COMMON_DIR), name="common")
     app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
     install_local_guard(app)

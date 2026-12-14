@@ -4,7 +4,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from gxr_tools.core.recording_state import clear_state, write_state
 from gxr_tools.manager.core.file_errors import (
     ConfirmationRequired,
     FileConflict,
@@ -136,18 +135,6 @@ def test_files_error_mapping(tmp_path, error, status):
     files.error = error
     client, _ = _client(tmp_path, files)
     assert client.get("/api/files?path=/sdcard").status_code == status
-
-
-def test_files_blocked_while_recording(tmp_path):
-    client, _ = _client(tmp_path)
-    write_state(True, label="files-test")
-    try:
-        assert client.get("/api/files?path=/sdcard").status_code == 409
-        headers = {"X-GXR-Profiler-Token": _token(client)}
-        response = client.post("/api/files/upload?path=/sdcard&name=a.txt", content=b"x", headers=headers)
-        assert response.status_code == 409
-    finally:
-        clear_state()
 
 
 def test_upload_streams_to_staging_and_cleans_up(tmp_path):

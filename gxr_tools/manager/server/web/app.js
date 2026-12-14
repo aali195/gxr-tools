@@ -147,25 +147,6 @@ function downloadDebugReport() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-async function refreshRecordingStatus() {
-  const banner = document.getElementById("recording-banner");
-  if (!banner) return;
-  try {
-    const state = await jget("/api/recording");
-    if (state && state.active) {
-      banner.hidden = false;
-      banner.textContent = "Profiler is recording" + (state.label ? ": " + state.label : "") + " - device changes are blocked.";
-    } else {
-      banner.hidden = true;
-      banner.textContent = "";
-    }
-  } catch (e) {
-    banner.hidden = true;
-  }
-}
-
 renderToolsView();
 initDeviceConnection();
 refreshDebugStatus();
-refreshRecordingStatus();
-setInterval(refreshRecordingStatus, 2000);

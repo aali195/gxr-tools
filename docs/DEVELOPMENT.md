@@ -29,7 +29,7 @@ Without installing, run `python -m gxr_tools.profiler ...`,
 ```text
 gxr_tools/
   __init__.py    suite version and identity
-  core/          shared ADB, device/parsers, paths/fs/schema, recording state, server/web primitives
+  core/          shared ADB, device/parsers, paths/fs/schema, server/web primitives
   profiler/
     cli/         Typer commands (record, runs, report, ui, devices)
     __main__.py  python -m gxr_tools.profiler
@@ -87,7 +87,8 @@ dist/gxr-home-creator-cli.exe home creator terminal/CLI
 
 For a release package, the three GUI executables stay as individual downloads and
 `tools/package_release.py` groups the three CLI executables into
-`dist/gxr-tools-cli-<tag>.zip`. See the [CLI reference](CLI.md) for the archive contents.
+`dist/gxr-tools-cli-<tag>.zip`. After packaging, the raw CLI builds are moved to `dist/cli/`; the ZIP
+remains the release artifact. See the [CLI reference](CLI.md) for the archive contents.
 
 The manager bundles cryptography for APK signature checks and imports homes from
 `.gxrhome` bundles, plus its `gxr_tools/manager/samples/` data. The home creator
@@ -95,11 +96,7 @@ bundles Pillow, numpy, cryptography, its CLI and the FastAPI/webview editor with
 the vendored three.js previews. Its onefile builds bundle Python, FastAPI,
 pywebview and their web assets; the profiler also bundles pandas/ECharts. The
 creator never uses ADB. The profiler and manager need `adb` on PATH and the
-WebView2 runtime for the native window (`--browser` is a fallback). Keep the
-profiler and manager in the same folder so they share `recording.json` and the
-manager can block device changes while the profiler records. The profiler also
-marks CLI recordings, so `gxr-profiler-cli.exe record` blocks manager actions the
-same way.
+WebView2 runtime for the native window (`--browser` is a fallback).
 
 When invoked from a terminal with arguments, the windowed exes attach to the parent console.
 `runs/` and `reports/` are created next to the profiler exe; manager staging/logs are next to the

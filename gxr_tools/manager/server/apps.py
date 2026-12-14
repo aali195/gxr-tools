@@ -64,13 +64,11 @@ class AppsService:
         user: int = 0,
         adb_factory: Callable[..., AdbClient] = RealAdb,
         staging_dir: str | None = None,
-        busy_check: Callable[[], bool] | None = None,
     ) -> None:
         self.serial = serial
         self.user = user
         self.reports_dir = reports_dir or str(Path(default_reports_dir()) / "apps")
         self.adb_factory = adb_factory
-        self.busy_check = busy_check
         self.lock = threading.Lock()
         self.device_lock = threading.Lock()
         self.install = InstallManager(
@@ -78,7 +76,6 @@ class AppsService:
             reports_dir=self.reports_dir,
             user=user,
             staging_dir=staging_dir,
-            busy_check=busy_check,
             adb_factory=adb_factory,
             device_lock=self.device_lock,
         )
@@ -219,8 +216,6 @@ class AppsService:
             raise ValueError(f"unknown app action: {action}")
         if not confirm:
             raise ValueError("confirmation is required")
-        if self.busy_check and self.busy_check():
-            raise RuntimeError("the profiler is recording; device changes are blocked")
         if self.install.active():
             raise RuntimeError("an install is running; wait for it to finish")
         if not self.device_lock.acquire(blocking=False):
@@ -265,8 +260,6 @@ class AppsService:
             raise ValueError("confirmation is required")
         if is_critical_package(package):
             raise PermissionError("critical system packages cannot be performance-tuned")
-        if self.busy_check and self.busy_check():
-            raise RuntimeError("the profiler is recording; device changes are blocked")
         if self.install.active():
             raise RuntimeError("an install is running; wait for it to finish")
         if not self.device_lock.acquire(blocking=False):

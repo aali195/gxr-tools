@@ -18,7 +18,6 @@ from gxr_tools.manager.core.home_library import (
 class FakeHomes:
     def __init__(self):
         self.calls = []
-        self.busy_check = None
         self.snapshot_data = {"root": {"active": False}, "server_entries": []}
 
     def snapshot(self):

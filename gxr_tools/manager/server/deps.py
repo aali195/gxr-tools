@@ -6,8 +6,6 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
 
-from gxr_tools.core.recording_state import read_state
-
 from .apps import AppsService
 from .debug import DebugManager
 from .files import FilesService
@@ -45,16 +43,6 @@ def require_token(request: Request) -> None:
         raise HTTPException(status_code=403, detail="missing local API token")
 
 
-def require_idle() -> None:
-    state = read_state()
-    if state.get("active"):
-        label = state.get("label") or "a run"
-        raise HTTPException(
-            status_code=409,
-            detail=f"the profiler is recording {label}; device changes are blocked",
-        )
-
-
 AppsDep = Annotated[AppsService, Depends(get_apps_service)]
 SettingsDep = Annotated[SettingsService, Depends(get_settings_service)]
 DebugDep = Annotated[DebugManager, Depends(get_debug_manager)]
@@ -62,4 +50,3 @@ FilesDep = Annotated[FilesService, Depends(get_files_service)]
 HomesDep = Annotated[HomesService, Depends(get_homes_service)]
 HomeLibraryDep = Annotated[HomeLibraryService, Depends(get_home_library_service)]
 TokenDep = Annotated[None, Depends(require_token)]
-IdleDep = Annotated[None, Depends(require_idle)]

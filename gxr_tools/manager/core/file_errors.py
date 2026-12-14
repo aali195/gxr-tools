@@ -41,9 +41,5 @@ class FileConflict(FileOperationError):
     status = 409
 
 
-class DeviceBusy(FileOperationError):
-    status = 409
-
-
 class FilesUnavailable(FileOperationError):
     status = 503

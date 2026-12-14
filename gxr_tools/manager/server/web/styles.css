@@ -299,13 +299,6 @@
 
 :root { --tabs-h: 0px; }
 main { padding-top: 18px; }
-.recording-banner {
-  margin: 12px 0 0; padding: 9px 12px; border-radius: 8px;
-  border: 1px solid #5a2a22; background: #2a1714; color: #ffb3a0;
-  font-size: var(--fs-sm); line-height: 1.4;
-}
-.recording-banner[hidden] { display: none; }
-
 /* Files tool */
 .files-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
 .files-toolbar .toolbtn { flex: none; }

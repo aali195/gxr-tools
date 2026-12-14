@@ -44,9 +44,6 @@ On Linux the same apps run from a source checkout with `--browser`; see the
    Wireless debugging port there, and optionally the pairing port/code if this PC has not been
    paired yet. Use **Retry** to re-check the connection or **Close** to dismiss the banner.
 
-3. On Windows, put the profiler and manager in the same writable folder so they share the recording
-   lock. On Linux, run both from the checkout root. The creator can sit anywhere; it never uses ADB.
-
 ### Record a run
 
 1. Open **GXR Profiler**.
@@ -135,12 +132,12 @@ may start, but Samsung-specific telemetry and Home integration will largely be m
 | App | Device access |
 |---|---|
 | **GXR Profiler** | Read-only. `--root` adds read-only `su -c` reads and may prompt. |
-| **GXR Manager** | Changes the headset only after explicit confirmation and with the local API token. Actions are blocked while the profiler records. |
+| **GXR Manager** | Changes the headset only after explicit confirmation and with the local API token. |
 | **GXR Home Creator** | No device access. Builds files on the PC only. |
 
 The Homes tab only writes inside Samsung Home's private data and preferences; it never installs,
-uninstalls or modifies packages. Details:
-[profiler safety](docs/PROFILER.md#safety--fair-runs) and
+uninstalls or modifies packages. Stop the profiler before changing the device if you need a
+comparable run. Details: [profiler safety](docs/PROFILER.md#safety--fair-runs) and
 [manager safety](docs/MANAGER.md#device-change-safety).
 
 ## Documentation
@@ -151,15 +148,14 @@ See the [documentation index](docs/README.md) for all guides.
 
 Windows releases contain three GUI executables plus `gxr-tools-cli-<version>.zip` with the terminal
 builds. See [development, tests and packaging](docs/DEVELOPMENT.md) for builds and the
-[CLI reference](docs/CLI.md) for the CLI ZIP and recording-lock setup.
+[CLI reference](docs/CLI.md) for the CLI ZIP setup.
 
 Packaged Windows builds keep `runs/`, `reports/`, `homes/`, staging and `settings.json` next to the
 executable. Source runs use the current working directory. Keep these folders writable, and do not
 share raw runs without checking them; exported HTML redacts common network/device identifiers.
 
 The UIs use local ports **8765** (profiler), **8766** (manager) and **8768** (creator), moving to the
-next free port if taken. The browser UI prints the address it is serving. They can run at once; the
-manager blocks device changes while the profiler records.
+next free port if taken. The browser UI prints the address it is serving. They can run at once.
 
 ## Acknowledgements
 

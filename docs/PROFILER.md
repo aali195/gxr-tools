@@ -172,7 +172,7 @@ Read-only sources: a **logcat stream** plus a **1 Hz poll**. The full command an
 
 - Recording, preview, diagnostics and report export are read-only: `cat`, `getprop`, `dumpsys`, `cmd wifi status`, `logcat`, `ps`.
 - `--root` only runs read-only `su -c` reads (fan RPM/PWM, active panel, measured IPD/calibration mtimes, approximate first-setup mtime, `/proc/<pid>/io`, app data/cache size); it may trigger a root prompt. There are no `push`/`setprop`/sysfs writes and no thermalservice inject/override. GXR Manager > Settings has two rooted writes: **Disable performance optimization policy** and **Disable fixed Home Space Mode display rate**.
-- `GXR Manager > Apps`, `Installer` and `Settings` are the mutating workflows. Package, install and setting actions require an explicit confirmation in the local UI and the local API token; they are blocked during recording and logged under `reports/apps/` and `reports/settings/`. Stock packages are removed for user 0 only; the system image is not edited.
+- `GXR Manager > Apps`, `Installer` and `Settings` are the mutating workflows. Package, install and setting actions require an explicit confirmation in the local UI and the local API token; they are logged under `reports/apps/` and `reports/settings/`. Stock packages are removed for user 0 only; the system image is not edited.
 - Raw device captures are not stored in the repository. Add only sanitized excerpts under `docs/examples/`; never commit serials, account names, or Wi-Fi identifiers.
 - Exported HTML redacts Wi-Fi SSID/BSSID/IP and serial fields; full values remain only in local run files. Offline reports do not include GXR Manager tools.
 

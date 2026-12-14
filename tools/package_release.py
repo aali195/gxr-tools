@@ -1,7 +1,8 @@
 """Package GXR Tools release artifacts.
 
 The PyInstaller specs build six executables. Normal releases expose the three
-GUI executables directly and group the terminal builds into one versioned ZIP.
+GUI executables directly, group the terminal builds into one versioned ZIP, and
+move the raw CLI builds into ``dist/cli`` so the GUI download folder stays clean.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ CLI_EXECUTABLES = (
     "gxr-manager-cli.exe",
     "gxr-home-creator-cli.exe",
 )
+CLI_DIRNAME = "cli"
 _TAG_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
@@ -48,6 +50,20 @@ def _require_files(dist: Path, names: tuple[str, ...]) -> list[Path]:
     return [dist / name for name in names]
 
 
+def _cli_paths(dist: Path) -> list[Path]:
+    """Find CLI builds at the dist root or in the tidy ``dist/cli`` folder."""
+    root = [dist / name for name in CLI_EXECUTABLES]
+    if all(path.is_file() for path in root):
+        return root
+    nested = [dist / CLI_DIRNAME / name for name in CLI_EXECUTABLES]
+    if all(path.is_file() for path in nested):
+        return nested
+    missing = [
+        name for name in CLI_EXECUTABLES if not (dist / name).is_file() and not (dist / CLI_DIRNAME / name).is_file()
+    ]
+    raise FileNotFoundError("missing build output: " + ", ".join(missing))
+
+
 def package_release(dist_dir: str | Path, tag: str, readme_path: str | Path | None = None) -> dict[str, Path]:
     """Create the CLI ZIP and release checksums under *dist_dir*."""
     dist = Path(dist_dir)
@@ -56,7 +72,7 @@ def package_release(dist_dir: str | Path, tag: str, readme_path: str | Path | No
         raise ValueError("tag must contain only letters, digits, dots, underscores and hyphens")
 
     gui_paths = _require_files(dist, GUI_EXECUTABLES)
-    cli_paths = _require_files(dist, CLI_EXECUTABLES)
+    cli_paths = _cli_paths(dist)
     readme = Path(readme_path) if readme_path is not None else CLI_README
     if not readme.is_file():
         raise FileNotFoundError(f"missing CLI readme: {readme}")
@@ -71,6 +87,15 @@ def package_release(dist_dir: str | Path, tag: str, readme_path: str | Path | No
 
     checksums_path = dist / "SHA256SUMS.txt"
     checksums_path.write_text(_checksum_text([*gui_paths, zip_path]), encoding="ascii")
+
+    # The CLI ZIP is the release artifact; keep the raw CLI builds out of the
+    # GUI download folder.
+    cli_dir = dist / CLI_DIRNAME
+    cli_dir.mkdir(exist_ok=True)
+    for path in cli_paths:
+        if path.parent != cli_dir:
+            path.replace(cli_dir / path.name)
+
     return {"zip": zip_path, "checksums": checksums_path}
 
 
