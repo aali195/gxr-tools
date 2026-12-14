@@ -2,9 +2,9 @@
 
 [Findings index](README.md#findings-index) | [Profiler guide](../PROFILER.md) | [Commands](../COMMANDS.md) | [Thermal](thermal.md) | [Root](root.md)
 
-> **Hardware state: MODDED.** SoC thermal-modded headset; 2026-11-01 onward, no stock baseline.
+> **Hardware state: MODDED.** SoC thermal-modded headset. 2026-11-01 onward, no stock baseline.
 
-The headset exposes a two-channel current/voltage/power monitor through Samsung sysfs (Maxim MAX34427 hardware). Only channel 1 produces meaningful measurements; the UI calls it **Power rail 1**. It is shell-readable and adds a real electrical measurement that the battery power-supply nodes do not provide. Channel 2 is effectively dead on this unit.
+The headset exposes a two-channel current/voltage/power monitor through Samsung sysfs (Maxim MAX34427 hardware). Only channel 1 produces meaningful measurements. The UI calls it **Power rail 1**. It is shell-readable and adds a real electrical measurement that the battery power-supply nodes do not provide. Channel 2 is effectively dead on this unit.
 
 ## In plain terms
 
@@ -25,22 +25,22 @@ Probed 2026-11-01.
 | `all_ch1` later | `0.068A, 1.028W, 15.125V` |
 | `all_ch2` | `0.000A, 0.000W, 0.000V` |
 | `pwr_ch1` / `vol_ch1` | `0.068` / `15.125` |
-| `all_ch1` during 8K HDR playback | `1.20A, 17.710W, 14.759V`; other samples `1.07-1.19A, 15.8-17.7W` |
+| `all_ch1` during 8K HDR playback | `1.20A, 17.710W, 14.759V`, other samples `1.07-1.19A, 15.8-17.7W` |
 | `all_ch2` during 8K HDR playback | `0.000A, 0.000W, 0.002-0.013V` (noise) |
-| `acc_ch1` / `acc_ch2` repeated | non-monotonic and reset/roll; not usable as cumulative energy |
-| selected regulator rails | constant setpoints; e.g. `pmxr2230_s1` 1.816 V, `s2mpb02-l-bb` 3.0 V |
-| `dumpsys battery` | AC/USB/wireless/dock powered false; voltage/current/power all `0` |
+| `acc_ch1` / `acc_ch2` repeated | non-monotonic and reset/roll, not usable as cumulative energy |
+| selected regulator rails | constant setpoints, e.g. `pmxr2230_s1` 1.816 V, `s2mpb02-l-bb` 3.0 V |
+| `dumpsys battery` | AC/USB/wireless/dock powered false, voltage/current/power all `0` |
 
-The values are readable without root. Channel 1 stayed around 15 V and roughly 0.6-1.0 W while idle and unplugged; channel 2 stayed at zero.
+The values are readable without root. Channel 1 stayed around 15 V and roughly 0.6-1.0 W while idle and unplugged. Channel 2 stayed at zero.
 
 ## Findings
 
 - The power-rail monitor is a real, shell-readable voltage/current/power source.
 - Rail 1 is a **15 V rail**, so it is not the main battery or SoC power measurement.
 - Rail 1 tracks load: during 8K HDR playback it rose from roughly 11-16 W idle-ish levels to **~16-18 W**, with voltage staying near 14.8-14.9 V.
-- Rail 2 always reads `0.000A` / `0.000W`; its voltage is only 0.002-0.013 V noise. It is not stored.
-- The `acc_ch1` / `acc_ch2` registers are non-monotonic across reads; `acc_ch2` is non-zero even while channel 2 power is zero. They are not recorded as energy counters.
-- The sysfs attributes do not identify the measured rail; the channel label is not exposed.
+- Rail 2 always reads `0.000A` / `0.000W`. Its voltage is only 0.002-0.013 V noise. It is not stored.
+- The `acc_ch1` / `acc_ch2` registers are non-monotonic across reads. `acc_ch2` is non-zero even while channel 2 power is zero. They are not recorded as energy counters.
+- The sysfs attributes do not identify the measured rail. The channel label is not exposed.
 - Battery power-supply nodes still report voltage/current/power as `0`, so MAX34427 does not replace a real battery or SoC power measurement.
 - GXR Profiler records the active channel as `max_ch1_voltage`, `max_ch1_current` and `max_ch1_power`.
 - Rail power is integrated into `max_ch1_energy_wh` from those samples.
@@ -50,7 +50,7 @@ The values are readable without root. Channel 1 stayed around 15 V and roughly 0
 ## Details
 
 - Base path: `/sys/class/sec/max34427`.
-- `all_ch1` and `all_ch2` each contain three comma-separated values: `current A, power W, voltage V`; only `all_ch1` is read because channel 2 stayed at zero.
+- `all_ch1` and `all_ch2` each contain three comma-separated values: `current A, power W, voltage V`. Only `all_ch1` is read because channel 2 stayed at zero.
 - The driver also exposes `pwr_chN`, `vol_chN`, raw `acc_chN` counters, `dev_id` and `control`/`update`.
 - The device is attached at I2C address `0x36` (`i2c-22/22-0036`) with `dev_id=72`.
 - The profiler reads `all_ch1` once per second and parses the three measurements.
@@ -61,7 +61,7 @@ The values are readable without root. Channel 1 stayed around 15 V and roughly 0
 ## Caveats
 
 - The rail identity is unknown. Do not label channel 1 as display, charger, battery or SoC power without vendor documentation or a controlled correlation test.
-- Channel 2 is not recorded because it has no meaningful current/power reading; a future firmware could make it useful. Its accumulator value is not evidence of channel-2 energy.
+- Channel 2 is not recorded because it has no meaningful current/power reading. A future firmware could make it useful. Its accumulator value is not evidence of channel-2 energy.
 - The `acc` registers are not recorded because they reset/roll and do not behave like cumulative energy counters.
 - `dumpsys battery` still reports AC/USB/dock offline during the 15 V reading, so the rail can be powered while the headset is discharging.
 - MAX34427 measures one active rail, not total device power. It should not be summed with battery capacity or presented as SoC power.

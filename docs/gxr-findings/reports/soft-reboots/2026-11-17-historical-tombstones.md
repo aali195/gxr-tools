@@ -7,7 +7,7 @@
 > signatures both appear **before** the mod, so the mod is not their origin.
 
 The Diagnostics root sweep read all 15 text tombstones retained on 2026-11-17. It found three
-distinct native crash signatures, not just the two Beat Saber soft reboots already documented.
+distinct native crash signatures, beyond the two Beat Saber soft reboots already documented.
 
 ## Summary
 
@@ -40,7 +40,7 @@ Diagnostics tab with their own titles, explanations and next steps.
 | `tombstone_13` | 2026-11-17 00:41 | `com.android.systemui` | SystemUI HWUI animation race |
 | `tombstone_14` | 2026-11-17 00:51 | `com.android.systemui` | SystemUI HWUI animation race |
 
-`tombstone_00` is timestamped `+0100`; the others are `+0000`. The table normalises the first entry
+`tombstone_00` is timestamped `+0100`. The others are `+0000`. The table normalises the first entry
 to UTC.
 
 ## 1. SystemUI HWUI animation race
@@ -81,7 +81,7 @@ Backtrace:
 
 The crash is inside the vendor perception head-tracking host plugin, on a thread named
 `read_factory_ca`, while bringing up the internal `MotionTrackingAdapter`. The process aborts
-deliberately after the initialisation failure.
+as a result of the initialisation failure.
 
 What it likely means:
 
@@ -135,7 +135,7 @@ race and there is no evidence that the thermal mod caused it.
 
 Practical next steps:
 
-1. Update the app and the headset system; re-test the same content.
+1. Update the app and the headset system. Re-test the same content.
 2. If the app exposes a foveation/rendering setting, try disabling it.
 3. Record the app version and the exact content being opened.
 4. If it repeats, capture a bugreport with the app version and the full tombstone.
@@ -149,25 +149,25 @@ the app/system and trying different content or foveation settings.
   **Tombstones (history)** cards.
 - Historical tombstones are grouped by signature, so 12 SystemUI entries become one finding rather
   than 12 duplicate cards.
-- Unknown native crashes still appear generically with process, signal, abort/cause and top frame;
-  a new reason does not need a hand-written rule to be visible.
+- Unknown native crashes still appear generically with process, signal, abort/cause and top frame.
+  A new reason does not need a hand-written rule to be visible.
 - Historical entries are labelled as history and may predate the current issue.
 
 ## Caveats
 
 - This is a tombstone-only sweep. The original logcat context for the October/early-November events
   has rotated out, so the trigger/workload for each event is unknown.
-- `tombstone_07`'s app version is the version installed on 2026-11-17; the app may have been updated
+- `tombstone_07`'s app version is the version installed on 2026-11-17. The app may have been updated
   since 2026-11-08.
 - The perceptionhost stack identifies the failing service and the deliberate abort, but not the
   underlying camera/IMU/calibration condition.
-- The tombstones do not prove hardware health. They show what Android recorded; use `adb bugreport`,
+- The tombstones do not prove hardware health. They show what Android recorded. Use `adb bugreport`,
   system updates and controlled re-tests for a full diagnosis.
 - Raw tombstones are not committed. Only sanitized excerpts are included here.
 
 ## Suggested next steps
 
-1. Treat the perceptionhost failures as a separate tracking-service issue; collect context if they
+1. Treat the perceptionhost failures as a separate tracking-service issue. Collect context if they
    recur.
 2. Update/re-test Immersive View XR with and without foveation.
 3. Keep the SystemUI HWUI report and this historical sweep separate: they are different signatures.

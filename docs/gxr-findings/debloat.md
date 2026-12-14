@@ -2,17 +2,17 @@
 
 [Findings index](README.md#findings-index) | [Profiler guide](../PROFILER.md) | [Commands](../COMMANDS.md) | [Process offenders](processes.md) | [Power modes](modes.md)
 
-> **Hardware state: STOCK.** Unmodified headset; all runs on this page are before 2026-11-01.
+> **Hardware state: STOCK.** Unmodified headset. All runs on this page are before 2026-11-01.
 
 Reducing CPU/GPU load while using Chronolink/SteamVR is not about typical Samsung bloat. The expensive work is the **XR compositor, camera/perception pipeline, controller HAL and the streaming client itself**.
 
-> Debloat actions are optional operations that modify the headset. They are not part of the read-only capture path; use **GXR Manager > Apps** (with confirmation) or the commands below.
+> Debloat actions are optional operations that modify the headset. They are not part of the read-only capture path. Use **GXR Manager > Apps** (with confirmation) or the commands below.
 
 ## In plain terms
 
-- The biggest easy saving is controllers: leaving them on costs about a third of a CPU core; turning them off drops it to zero.
+- The biggest easy saving is controllers: leaving them on costs about a third of a CPU core. Turning them off drops it to zero.
 - Keeping hand tracking off helps a little (roughly 17% of a core), but it is a smaller win than controllers.
-- Passthrough and the cameras are expensive; expect more heat and lower battery life when they run.
+- Passthrough and the cameras are expensive. Expect more heat and lower battery life when they run.
 - The headset's own UI and compositor are a normal baseline cost, not runaway bloat.
 - Removing Bixby, Samsung apps and most Google apps saves storage and RAM but will not fix CPU/GPU load.
 
@@ -20,7 +20,7 @@ Reducing CPU/GPU load while using Chronolink/SteamVR is not about typical Samsun
 
 ### Chronolink: where the CPU goes
 
-Five-minute VRChat/SteamVR run, hand tracking **on**, controllers active, passthrough off. Values are `cpu_now_pct` averaged over the run; per-process, not additive.
+Five-minute VRChat/SteamVR run, hand tracking **on**, controllers active, passthrough off. Values are `cpu_now_pct` averaged over the run. They are per-process, not additive.
 
 | Process | Avg current CPU | Peak | Role |
 |---|---:|---:|---|
@@ -52,7 +52,7 @@ The vendor HAL (`vendor.samsung.hardware.secxrcontroller@1.0-service`) runs even
 
 ### Hand tracking on vs off
 
-The five-minute run had hand tracking **on again** (`cam_hand_fps` present, raw CIB hand ~359 fps); the preceding battery/standby runs had it off.
+The five-minute run had hand tracking **on again** (`cam_hand_fps` present, raw CIB hand ~359 fps). The preceding battery/standby runs had it off.
 
 | State | Perceptionhost avg CPU | Camera provider avg CPU | GPU busy |
 |---|---:|---:|---:|
@@ -80,15 +80,15 @@ Bixby, Samsung account/cloud, Galaxy Store, browser, Notes, messaging, Samsung P
 |---|---|
 | Controller HAL | **The biggest reducible CPU item is the controller HAL**, not Samsung apps: ~35% of a core when active, dropping to 0 in observed controller-idle runs. |
 | Hand tracking | **Costs more than the UI apps**, but less than controllers. Keep it off if you do not need it, especially on long Chronolink sessions. |
-| Passthrough/camera | **Expensive**: camera provider ~32% and perceptionhost ~38% even with passthrough off; enabling passthrough adds substantially more. |
+| Passthrough/camera | **Expensive**: camera provider ~32% and perceptionhost ~38% even with passthrough off, enabling passthrough adds substantially more. |
 | XR baseline | **SystemUI + SurfaceFlinger**, roughly 10% + 23% CPU and large GPU memory. Not safe to disable and not "bloat". |
 | Profiler | **Significant**: ~27% combined in adbd/logd/logcat/sh in the five-minute capture. Do not run the heavy profile while trying to play smoothly. |
-| Consumer debloat | **Will not fix GPU load.** GPU is dominated by the compositor/XR pipeline and Chronolink; lower render resolution/refresh/bitrate has more effect than disabling Bixby. |
+| Consumer debloat | **Will not fix GPU load.** GPU is dominated by the compositor/XR pipeline and Chronolink, lower render resolution/refresh/bitrate has more effect than disabling Bixby. |
 
 ## What to try, in order
 
 1. **Turn the headset controllers off physically** and repeat the five-minute run. If the vendor HAL falls to ~0, that is your biggest win. Keep your alternative PCVR controllers for input.
-2. **Keep hand tracking and passthrough off** unless required. Confirm hand tracking stayed off after standby/reboot; the five-minute run had it back on.
+2. **Keep hand tracking and passthrough off** unless required. Confirm hand tracking stayed off after standby/reboot. The five-minute run had it back on.
 3. **Use a lighter profiler profile for real play**: no logcat, no per-process capture, no sensors, no root extras. Record a short test run separately instead of profiling the whole session.
 4. **Debloat unused consumer apps** for storage/RAM/background hygiene. Expect little CPU/GPU change.
 5. **For GPU**, lower Chronolink/SteamVR render resolution or bitrate, and consider 60 Hz via Battery Saver only if you can tolerate the refresh/camera changes.
@@ -99,7 +99,7 @@ The same operations are available in the app under **GXR Manager > Apps**, with 
 system/user/stock filtering, confirmation dialogs and a local action log. See the
 [Apps & services guide](../APPS.md).
 
-Prefer `disable-user` first; it is reversible and does not remove the system image:
+Prefer `disable-user` first. It is reversible and does not remove the system image:
 
 ```powershell
 adb shell pm disable-user --user 0 <package>
@@ -125,19 +125,11 @@ adb shell pm disable-user --user 0 com.sec.android.secxrcontrollerservice
 adb shell pm enable com.sec.android.secxrcontrollerservice
 ```
 
-The vendor HAL has no package name and is not covered by this command. If turning the controllers off physically already drops the HAL to 0, use that as the real test. Do not stop vendor HALs blindly; they are part of XR input.
-
-## Measurement plan
-
-1. Same spot, same battery/AC state, same Chronolink scene.
-2. Record a 60 s baseline with hand off + controllers on, then 60 s with controllers physically off. Compare controller HAL, perceptionhost, camera, total CPU and GPU.
-3. Record 60 s with hand on vs off at the same controller state.
-4. Debloat groups one at a time; expect small CPU changes but watch for broken pairing or updates.
-5. Keep the profiler profile light for actual play and use the full profile only for short comparison runs.
+The vendor HAL has no package name and is not covered by this command. If turning the controllers off physically already drops the HAL to 0, use that as the real test. Do not stop vendor HALs blindly. They are part of XR input.
 
 ## Caveats
 
-- Process CPU is per-process snapshots, not additive; GPU is device-wide busy percentage. Snapshot cadence is 10 s, so short spikes are missed.
+- Process CPU is per-process snapshots, not additive. GPU is device-wide busy percentage. Snapshot cadence is 10 s, so short spikes are missed.
 - The controller HAL may be required for input even if the app service is disabled. `disable-user`/ `uninstall --user 0` changes user state and can be restored, but a bad vendor disable may require recovery mode/factory reset.
 - Debloating removes features, updates and Samsung/Google account integration. Do it intentionally.
 

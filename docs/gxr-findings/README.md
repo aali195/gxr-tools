@@ -11,8 +11,8 @@ The label at the top of each page uses one of four values. Read it before compar
 
 | Label | Meaning |
 |---|---|
-| **STOCK** | Unmodified headset; runs before 2026-11-01. |
-| **MODDED** | SoC thermal-modded headset (phase-change pads + copper shims); 2026-11-01 onward. |
+| **STOCK** | Unmodified headset, runs before 2026-11-01. |
+| **MODDED** | SoC thermal-modded headset (phase-change pads + copper shims), 2026-11-01 onward. |
 | **MIXED** | Both: stock before 2026-11-01, modded after (including the in-between and after runs). |
 | **REFERENCE** | Describes coverage, format or method, not one hardware state. |
 
@@ -43,61 +43,45 @@ Thermal status 4 was only observed on the stock unit. See
 | [Cross-run analysis](cross-run.md) | 35-run correlations: thermal stages, fan curve, HDR, Wi-Fi, passthrough, process load |
 | [Process offenders](processes.md) | idle/active CPU, camera/perception cost, WiFi test client, YouTube/Chronolink, profiler overhead |
 | [Background processes & debloat](debloat.md) | controller HAL, hand tracking, profiler overhead, package cleanup |
-| [Home environments](home-environments.md) | Home discovery paths, twelve-name whitelist, downloadable APK/prefs format, signature check, 3D/IBL and effect support |
+| [Home environments](home-environments.md) | Home discovery paths, twelve-name whitelist, downloadable APK/prefs format, signature check and preferences |
+| [Home environment APK format](home-environment-format.md) | APK assets, descriptors, auto theme, 3D/IBL and effect support, deployment and rollback |
+| [Foreground apps & activity events](foreground-apps.md) | event log tags, `dumpsys` foreground package, pause and exit behavior |
 
 ## Key findings
 
-- **GPU clock is workload and display-state dependent, not fixed at 421 MHz.** Normal 72 Hz SRGB
-  loads cluster at 421 MHz, 8K/HDR at 90 Hz used 492-640 MHz, and post-HDR idle stayed at 545 MHz
+- **GPU clock is workload and display-state dependent, not fixed at 421 MHz.** Normal 72 Hz
+  workloads cluster at 421 MHz, 90 Hz 8K HDR used 492-640 MHz, and post-HDR idle stayed at
+  545 MHz. 8K HDR at 90 Hz is GPU-bound at 92-99% busy and about 70 fps against 90
   ([cross-run](cross-run.md)).
-- **Thermal status 3 halves head/hand camera rates** from 60 to 30 fps (raw 480/360 to 240/180)
-  after a 3-18 s lag, with `psm=0` and an unchanged display rate ([cross-run](cross-run.md)).
-- **Thermal stage and fan step are separate ladders.** The stage tracked LRP (status 4 at LRP
-  >= 65 C); the fan tracked AP/GPU across steps 1-7. Status 3 also correlates with the 1.92 GHz CPU
-  cap ([thermal caps & fan steps](thermal-caps-fan.md)).
-- **The SoC thermal mod removed status 4 and cut CPU/GPU temperatures by 5-15 C.** Loaded CPU mean
-  fell 7.8-14.9 C and GPU mean 5.3-10.1 C; 8K HDR still reaches status 3 and fan 7
-  ([thermal mod before/after](thermal-mod.md)).
-- **No Wi-Fi thermal throttle is exposed at status 4.** WIFI has no HAL hot-throttling thresholds;
-  the only status-4 network run held ~498 Mbps with zero drops/errors
-  ([thermal mod before/after](thermal-mod.md#status-4-and-wi-fi)).
-- **8K HDR at 90 Hz is GPU-bound**: 92-99% busy, ~70 fps against 90, fan step 7, CPU capped to
-  1.65-1.92 GHz ([cross-run](cross-run.md)).
-- **Process offenders**: SystemUI and SurfaceFlinger are the active-XR baseline; camera provider
-  and perceptionhost dominate passthrough; `adbd` is profiler overhead, not a device workload
-  ([processes](processes.md)).
-- **The throttling ladder** (idle to OS to controllers to VRChat) raised `thermal_status` 0->1->2
-  and `fan_step` 1->3->6->7; CPU caps appeared only under the heaviest load, and the GPU stayed at
-  421 MHz. See [thermal caps & fan steps](thermal-caps-fan.md).
-- **Power saving does not reduce CPU frequency caps.** It mainly drops display/XR to 60 Hz and
-  halves the head/hand camera pipeline ([Power modes & battery](modes.md)).
-- **Low/critical battery added no battery-specific throttle.** Down to 3%, VRChat kept the same
-  status-3 caps, `psm=0`, 72 Hz and 421 MHz GPU, with no shutdown
-  ([battery follow-up](modes.md#low--critical-battery-follow-up-2026-10-31)).
-- **An immediate standby wake starts cold.** After ~18 min on a desk the device started at
-  status 0, AP 45 C, fan 1 and the 2.36 GHz cap, and reached status 3 only after 277 s
-  ([standby & wake](standby.md)).
-- **Wi-Fi throughput did not collapse after standby.** Standby and immediate-wake runs sustained
-  ~1.27 Gbps Rx with zero drops/errors; the early "42.5% retry" was a low-TX denominator artifact
-  ([Wi-Fi & standby](wifi.md)).
-- **Max Wi-Fi throughput reached ~2.17 Gbps** on a 2.5 GbE speedtest, about 87% of line rate.
-  1.3-1.4 Gbps is the safer expectation with movement or body blocking
-  ([Wi-Fi & standby](wifi.md)).
-- **The power-rail monitor is a shell-readable 15 V rail, not battery power.** Rail 2 was zero, and
-  battery voltage/current/power remain `0` ([power rails](power.md)).
-- **The controller HAL is the biggest reducible background CPU cost.** It averaged ~27-35% CPU in
-  Chronolink runs and dropped to 0 when controllers were idle; hand tracking costs ~5-10 CPU points
-  in perception/camera ([debloat](debloat.md)).
-- **Two Beat Saber soft reboots were SystemUI HWUI animation races, not thermal or hardware.** The
-  headset was hot (AP ~74-75 C, WIFI ~78 C, status 3, fan 7) but did not reach status 4
-  ([crash logs](crash-logs.md) and the
-  [2026-11-17 report](reports/soft-reboots/2026-11-17-systemui-hwui-beatsaber.md)).
-- **Disabling hand tracking is a suspend, not a teardown**, so the thermal benefit is small
-  ([Power modes & battery](modes.md)).
+- **Thermal status 3 halves head and hand camera rates** from 60 to 30 fps after a 3-18 s lag,
+  while display rate stays unchanged. The stage tracks LRP (status 4 at LRP >= 65 C), and the fan
+  is a separate seven-step AP/GPU ladder ([cross-run](cross-run.md),
+  [thermal caps and fan steps](thermal-caps-fan.md)).
+- **The SoC thermal mod removed status 4 and cut loaded CPU mean by 7.8-14.9 C and GPU mean by
+  5.3-10.1 C.** 8K HDR still reaches status 3 and fan 7, and the untouched WIFI and DDR hotspots
+  remain hot ([thermal mod before/after](thermal-mod.md)).
+- **No Wi-Fi thermal throttle is exposed at status 4.** WIFI has no HAL hot-throttling thresholds,
+  and the only status-4 network run held ~498 Mbps with zero drops/errors. Throughput stayed near
+  1.27 Gbps after standby and reached ~2.17 Gbps at best ([thermal mod before/after](thermal-mod.md#status-4-and-wi-fi),
+  [Wi-Fi and standby](wifi.md)).
+- **Process load is broader than the foreground app.** SystemUI and SurfaceFlinger are the active
+  XR baseline, camera provider and perceptionhost dominate passthrough, and the controller HAL is
+  the biggest reducible CPU cost at ~27-35% when controllers are active and 0% when idle
+  ([processes](processes.md), [debloat](debloat.md)).
+- **Power saving changes display and camera rates, not CPU caps.** Low or critical battery added no
+  battery-specific throttle, and disabling hand tracking is a suspend rather than a teardown
+  ([Power modes and battery](modes.md)).
+- **An immediate standby wake starts cold.** After about 18 min on a desk the headset started at
+  status 0 and AP 45 C, then reached status 3 only after 277 s ([standby and wake](standby.md)).
+- **The power-rail monitor is a shell-readable 15 V rail, not battery power.** Rail 2 reads zero,
+  and battery voltage, current and power remain `0` ([power rails](power.md)).
+- **The 2026-11-17 Beat Saber soft reboots were SystemUI HWUI animation races**, not thermal or
+  hardware faults. The headset was hot at status 3 but did not reach status 4
+  ([crash logs](crash-logs.md),
+  [report](reports/soft-reboots/2026-11-17-systemui-hwui-beatsaber.md)).
 - **Home has a root-only downloadable-environment path that bypasses the twelve-name whitelist.**
-  A data-only APK in Home's private `apk/` directory plus a `server_data` entry allows multiple
-  arbitrary custom homes without installing packages or touching stock environments
-  ([home environments](home-environments.md)).
+  A data-only APK in Home's private `apk/` directory plus a `server_data` entry allows custom
+  homes without installing packages ([home environments](home-environments.md)).
 
 ## Exported reports
 

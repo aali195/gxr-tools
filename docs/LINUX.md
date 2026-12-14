@@ -7,7 +7,7 @@ Linux uses a source checkout and the browser UI.
 ## Requirements
 
 - Python 3.11+ with `pip`
-- `adb` for the profiler and manager (the home creator does not use ADB)
+- `adb` for the profiler and manager. The home creator does not use ADB.
 - A desktop browser
 - Wireless ADB enabled on the headset
 
@@ -21,8 +21,8 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-If `pip` reports an externally managed environment, use the virtual environment (on Ubuntu/Debian
-install `python3-venv` first).
+If `pip` reports an externally managed environment, use the virtual environment. On Ubuntu or
+Debian, install `python3-venv` first.
 
 `-e` links the console scripts to the checkout, so `git pull` updates the code. Re-run the install
 command after dependency changes.
@@ -37,12 +37,12 @@ gxr-manager ui --browser
 gxr-home-creator ui --browser
 ```
 
-The default ports are 8765, 8766 and 8768; if one is taken the app uses the next free port and prints
-the actual URL. Use `--port` to choose a starting port, or `--no-open` to print the URL without
-launching a browser.
+The default ports are 8765, 8766 and 8768. If one is taken, the app uses the next free port and
+prints the actual URL. Use `--port` to choose a starting port, or `--no-open` to print the URL
+without launching a browser.
 
 `--browser` is the supported Linux UI. Without it the app tries pywebview and falls back to the
-browser; native windows are not supported by default.
+browser. Native windows are not supported by default.
 
 ## Command line
 
@@ -75,9 +75,10 @@ The app looks for `adb` via `ADB`, then in the runtime folder, then in `platform
 then on `PATH`.
 
 Wireless pairing (`adb pair`) needs platform-tools 30 or newer. Ubuntu 24.04 and recent Fedora are
-fine; Ubuntu 22.04 ships an older ADB. If `adb pair` is unknown, download current platform-tools and
-extract the zip into the runtime folder; the app finds `platform-tools/adb` automatically. Setting
-`ADB` to that binary also works. After switching, restart the server with `adb kill-server`.
+fine. Ubuntu 22.04 ships an older ADB. If `adb pair` is unknown, download current platform-tools
+and extract the zip into the runtime folder. The app finds `platform-tools/adb` automatically.
+Setting `ADB` to that binary also works. After switching, restart the server with
+`adb kill-server`.
 
 Pair and connect from the terminal, or use the **Connect headset** banner:
 
@@ -87,7 +88,7 @@ adb connect <headset-ip:connect-port>
 adb devices
 ```
 
-Wireless ADB does not need udev rules; USB debugging may need the distribution's Android udev
+Wireless ADB does not need udev rules. USB debugging may need the distribution's Android udev
 package.
 
 ## Notes

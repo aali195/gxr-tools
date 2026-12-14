@@ -9,7 +9,7 @@ Self-contained GXR Profiler HTML reports for the seven before/after tests in
 - **After** runs are from the **SoC thermal-modded** headset (phase-change pads + copper shims,
   2026-11-06/07).
 - Between tests the headset was put down to cool until the CPU was around **50 C**.
-- Room-temperature readings were **~25 C before** and **~24 C after**; these are rough,
+- Room-temperature readings were **~25 C before** and **~24 C after**. These are rough,
   uncalibrated readings.
 - Each report contains both runs, all charts/tables, and the process data inlined. No internet or
   Python is needed after download.
@@ -17,7 +17,7 @@ Self-contained GXR Profiler HTML reports for the seven before/after tests in
 
 ## Open a report
 
-GitHub does **not** render HTML files in the repository file viewer; clicking an `.html` file shows
+GitHub does **not** render HTML files in the repository file viewer. Clicking an `.html` file shows
 its source. Use one of these instead:
 
 - **Rendered (external preview):** click the `Rendered` link in the table below.

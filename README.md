@@ -1,29 +1,29 @@
 # GXR Tools
 
-Three local apps for a **Samsung Galaxy XR (SM-I610)**, shipped as Windows executables and
-runnable from a source checkout on Linux with the browser UI:
+Three local PC side ADB based applications for the **Samsung Galaxy XR (SM-I610)** 
+to improve its functionality.
 
 | App | Executable | Use it to | Headset access |
 |---|---|---|---|
 | **GXR Profiler** | `gxr-profiler.exe` | Record runs, preview telemetry, compare runs and export HTML reports. | Read-only |
 | **GXR Manager** | `gxr-manager.exe` | Diagnostics, apps, installer, files, settings and home environments. | Only after confirmation |
-| **GXR Home Creator** | `gxr-home-creator.exe` | Build and preview signed `.gxrhome` panorama bundles. | None |
+| **GXR Home Creator** | `gxr-home-creator.exe` | Build and preview signed AndroidXR home panorama bundles. | None |
 
 The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
 `gxr-home-creator-cli.exe`) are distributed together in `gxr-tools-cli-<version>.zip`.
 
-On Linux the same apps run from a source checkout with `--browser`; see the
+On Linux the same apps run from a source checkout with `--browser`. See the
 [Linux guide](docs/LINUX.md).
 
 ## Requirements
 
 **Windows (packaged executables):**
 
-- Windows 10/11
-- `adb` on PATH, set via `ADB`, or placed next to the profiler/manager executable
+- Windows 10 or 11
+- `adb` on PATH, set via `ADB`, or placed next to the profiler or manager executable
 - Headset paired over wireless ADB
 - Microsoft Edge WebView2 runtime for the native windows
-- **No Python installation is needed for the packaged executables**
+- No Python installation for the packaged executables
 
 **Linux (source checkout):**
 
@@ -31,7 +31,7 @@ On Linux the same apps run from a source checkout with `--browser`; see the
 
 ## Quick start
 
-1. Download the Windows executables from the GitHub releases.
+1. Download the Windows executables from GitHub releases.
 2. Pair and connect the headset:
 
    ```bash
@@ -40,9 +40,9 @@ On Linux the same apps run from a source checkout with `--browser`; see the
    adb devices
    ```
 
-   Both apps also show a **Connect headset** banner when no device is ready. Enter the IP and
-   Wireless debugging port there, and optionally the pairing port/code if this PC has not been
-   paired yet. Use **Retry** to re-check the connection or **Close** to dismiss the banner.
+   Both apps show a **Connect headset** banner when no device is ready. Enter the IP and wireless
+   debugging port, and optionally the pairing port and code if this PC has not been paired. Use
+   **Retry** to re-check the connection or **Close** to dismiss the banner.
 
 ### Record a run
 
@@ -56,8 +56,8 @@ On Linux the same apps run from a source checkout with `--browser`; see the
 
 1. Open **GXR Manager**.
 2. Use **Diagnostics** after a crash or unexpected restart.
-3. Use **Apps**, **Installer**, **Files** and **Settings** for their respective tasks.
-4. Use **Homes** to import `.gxrhome` bundles, deploy/remove homes and open the picker.
+3. Use **Apps**, **Installer**, **Files** and **Settings** for their tasks.
+4. Use **Homes** to import `.gxrhome` bundles, deploy or remove homes and open the picker.
 
 ### Build a home
 
@@ -124,7 +124,7 @@ On Linux the same apps run from a source checkout with `--browser`; see the
 ## Supported device
 
 **Samsung Galaxy XR (SM-I610) is the only tested and supported target.** Other Android XR devices
-may start, but Samsung-specific telemetry and Home integration will largely be missing. Details:
+may start, but Samsung-specific telemetry and Home integration will mostly be missing. See
 [device support](docs/PROFILER.md#device-support).
 
 ## Safety
@@ -135,37 +135,39 @@ may start, but Samsung-specific telemetry and Home integration will largely be m
 | **GXR Manager** | Changes the headset only after explicit confirmation and with the local API token. |
 | **GXR Home Creator** | No device access. Builds files on the PC only. |
 
-The Homes tab only writes inside Samsung Home's private data and preferences; it never installs,
+The Homes tab writes only inside Samsung Home's private data and preferences. It never installs,
 uninstalls or modifies packages. Stop the profiler before changing the device if you need a
-comparable run. Details: [profiler safety](docs/PROFILER.md#safety--fair-runs) and
+comparable run. See [profiler safety](docs/PROFILER.md#safety-and-fair-runs) and
 [manager safety](docs/MANAGER.md#device-change-safety).
 
 ## Documentation
 
-See the [documentation index](docs/README.md) for all guides.
+The [documentation index](docs/README.md) lists guides by task.
 
 ## Development and local data
 
-Windows releases contain three GUI executables plus `gxr-tools-cli-<version>.zip` with the terminal
+Windows releases contain three GUI executables and `gxr-tools-cli-<version>.zip` with the terminal
 builds. See [development, tests and packaging](docs/DEVELOPMENT.md) for builds and the
-[CLI reference](docs/CLI.md) for the CLI ZIP setup.
+[CLI reference](docs/CLI.md) for CLI setup.
 
 Packaged Windows builds keep `runs/`, `reports/`, `homes/`, staging and `settings.json` next to the
-executable. Source runs use the current working directory. Keep these folders writable, and do not
-share raw runs without checking them; exported HTML redacts common network/device identifiers.
+executable. Source runs use the current working directory. Keep these folders writable. Exported
+HTML reports redact common network and device identifiers. Check raw runs before sharing them.
 
 The UIs use local ports **8765** (profiler), **8766** (manager) and **8768** (creator), moving to the
-next free port if taken. The browser UI prints the address it is serving. They can run at once.
+next free port if taken. The browser UI prints the address it serves. The apps can run at once.
 
 ## Acknowledgements
 
 The Home environments feature builds on community reverse-engineering and testing:
 
-- [Adding custom home environments](https://www.reddit.com/r/Galaxy_XR/comments/1w90k6v/adding_custom_home_environments/) — documented Home's environment discovery and the installed-package slot format.
-- [galaxyxr-custom-home](https://github.com/booinspace/galaxyxr-custom-home) — demonstrated the custom-home deployment and recovery path.
+- [Adding custom home environments](https://www.reddit.com/r/Galaxy_XR/comments/1w90k6v/adding_custom_home_environments/)
+  documented Home's environment discovery and the installed-package slot format.
+- [galaxyxr-custom-home](https://github.com/booinspace/galaxyxr-custom-home) demonstrated the
+  custom-home deployment and recovery path.
 
-Thanks to both authors. GXR Tools generates its own assets and does not redistribute stock Samsung content.
+GXR Tools generates its own assets and does not redistribute stock Samsung content.
 
 ---
 
-Note: written with heavy LLM assistance; the project grew well beyond its original scope.
+This project grew beyond its original scope and was written with LLM assistance.
