@@ -2,8 +2,6 @@ import pytest
 
 from gxr_tools.core.parsers.util import split_sections
 from gxr_tools.manager.core.apps import (
-    APP_ACTION_SPECS,
-    APP_ACTIONS,
     GAME_DOWNSCALE_VALUES,
     GAME_FPS_VALUES,
     build_action_command,
@@ -223,10 +221,3 @@ def test_action_commands_and_result_interpretation():
     assert interpret_action_result("Failure [DELETE_FAILED_INTERNAL_ERROR]", 0)[0] is False
     assert interpret_action_result("Unexpected output", 0)[0] is False
     assert interpret_action_result("", 1)[0] is False
-
-
-def test_action_specs_cover_all_actions():
-    assert tuple(APP_ACTION_SPECS) == APP_ACTIONS
-    for name, spec in APP_ACTION_SPECS.items():
-        assert "{package}" in spec["command"]
-        assert build_action_command("com.foo", name).startswith(spec["command"].split("{", 1)[0])

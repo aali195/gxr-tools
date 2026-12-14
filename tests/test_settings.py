@@ -12,7 +12,7 @@ from gxr_tools.manager.core.settings import (
 )
 
 
-def test_privacy_status_active_and_inactive():
+def test_privacy_status_states():
     active = parse_privacy_indicator_status({"icons": "false\n", "sync": "persistent\n"})
     assert active["enabled"] is True
     assert active["state"] == "active"
@@ -22,8 +22,6 @@ def test_privacy_status_active_and_inactive():
     assert inactive["enabled"] is False
     assert inactive["state"] == "inactive"
 
-
-def test_privacy_status_partial_states():
     hidden_not_persistent = parse_privacy_indicator_status({"icons": "false", "sync": "none"})
     assert hidden_not_persistent["enabled"] is True
     assert hidden_not_persistent["state"] == "partial"
@@ -35,8 +33,6 @@ def test_privacy_status_partial_states():
     until_reboot = parse_privacy_indicator_status({"icons": "false", "sync": "until_reboot"})
     assert until_reboot["state"] == "partial"
 
-
-def test_privacy_status_unknown_and_errors():
     unknown = parse_privacy_indicator_status({"icons": "garbage", "sync": "none"})
     assert unknown["state"] == "unknown"
 
@@ -91,44 +87,26 @@ def test_setting_metadata_and_commands():
     assert SETTING_SECTIONS[0]["settings"][0] == "xr_perf_metrics"
 
 
-def test_package_update_setting_status():
-    reader = get_setting_definition("disable_update_client").reader
-    inactive = reader(
-        {
-            "installed": "package:com.wssyncmldm\n",
-            "disabled": "",
-        }
+def test_update_status_parsers():
+    client = get_setting_definition("disable_update_client").reader
+    assert client({"installed": "package:com.wssyncmldm\n", "disabled": ""})["state"] == "inactive"
+    assert (
+        client({"installed": "package:com.wssyncmldm\n", "disabled": "package:com.wssyncmldm\n"})["state"] == "active"
     )
-    assert inactive["state"] == "inactive"
+    assert client({"installed": "", "disabled": ""})["state"] == "unavailable"
 
-    active = reader(
-        {
-            "installed": "package:com.wssyncmldm\n",
-            "disabled": "package:com.wssyncmldm\n",
-        }
-    )
-    assert active["state"] == "active"
-
-    missing = reader({"installed": "", "disabled": ""})
-    assert missing["state"] == "unavailable"
-
-
-def test_ota_status_parser():
-    reader = get_setting_definition("disable_automatic_ota").reader
-    assert reader({"value": "1"})["state"] == "active"
-    assert reader({"value": "0"})["state"] == "inactive"
-    assert reader({"value": "null"})["state"] == "inactive"
-    assert reader({"value": "garbage"})["state"] == "unknown"
-
-
-def test_update_section_is_registered():
-    section = next(item for item in SETTING_SECTIONS if item["id"] == "updates")
-    assert section["settings"] == ["disable_update_client", "disable_update_agent", "disable_automatic_ota"]
+    ota = get_setting_definition("disable_automatic_ota").reader
+    assert ota({"value": "1"})["state"] == "active"
+    assert ota({"value": "0"})["state"] == "inactive"
+    assert ota({"value": "null"})["state"] == "inactive"
+    assert ota({"value": "garbage"})["state"] == "unknown"
 
 
 def test_sections_and_new_setting_metadata():
     ids = [section["id"] for section in SETTING_SECTIONS]
     assert ids == ["xr", "privacy", "updates", "advanced", "testing"]
+    updates = next(item for item in SETTING_SECTIONS if item["id"] == "updates")
+    assert updates["settings"] == ["disable_update_client", "disable_update_agent", "disable_automatic_ota"]
     advanced = next(item for item in SETTING_SECTIONS if item["id"] == "advanced")
     testing = next(item for item in SETTING_SECTIONS if item["id"] == "testing")
     assert "collapsed" not in advanced

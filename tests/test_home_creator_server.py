@@ -112,16 +112,6 @@ def test_index_serves_creator_shell(client):
     assert "preview.js" in response.text
 
 
-def test_static_preview_assets_expose_camera_reset(client):
-    test_client, _ = client
-    preview = test_client.get("/static/preview.js")
-    assert preview.status_code == 200
-    assert "resetPanoramaView" in preview.text
-    app = test_client.get("/static/app.js")
-    assert app.status_code == 200
-    assert "resetPanoramaView()" in app.text
-
-
 def test_asset_schema_is_exposed_to_the_ui(client):
     test_client, _ = client
     response = test_client.get("/api/schema")

@@ -81,6 +81,13 @@ def test_display_units():
             assert units == {g["unit"]}, (g["id"], units, g["unit"])
 
 
+def test_chart_group_placement():
+    by_id = {group.id: group for group in charts.GROUPS}
+    assert "CPU" in by_id["thermal_cpu"].extra_sections
+    assert "GPU" in by_id["thermal_gpu"].extra_sections
+    assert by_id["camera_raw"].section == "Cameras"
+
+
 def test_report_columns_snapshot():
     from pathlib import Path
 
