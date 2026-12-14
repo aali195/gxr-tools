@@ -74,16 +74,34 @@ class FilesService:
         self.adb_factory = adb_factory
         self.root_enabled = False
         self.max_upload_bytes = MAX_UPLOAD_BYTES
+        self._default_staging = staging_dir is None
         self.staging_dir = staging_dir or str(Path(runtime_dir()) / "files-staging" / str(os.getpid()))
         self._mutation_lock = threading.Lock()
         self._ticket_lock = threading.Lock()
         self._download_tickets: dict[str, dict] = {}
-        self._ensure_staging()
+        self._prune_empty_staging()
+        self.ensure_staging()
 
     # ------------------------------------------------------------------ setup
 
-    def _ensure_staging(self) -> None:
+    def ensure_staging(self) -> None:
         Path(self.staging_dir).mkdir(parents=True, exist_ok=True)
+
+    def _prune_empty_staging(self) -> None:
+        """Remove empty per-process staging folders left by crashed managers."""
+        if not self._default_staging:
+            return
+        parent = Path(self.staging_dir).parent
+        if not parent.is_dir():
+            return
+        current = Path(self.staging_dir)
+        for entry in parent.iterdir():
+            if entry == current or not entry.is_dir():
+                continue
+            try:
+                entry.rmdir()
+            except OSError:
+                log.debug("could not prune staging folder %s", entry, exc_info=True)
 
     def cleanup(self) -> None:
         for path in Path(self.staging_dir).glob("upload-*.part"):
@@ -93,6 +111,11 @@ class FilesService:
                 log.debug("could not remove file staging temp", exc_info=True)
         with self._ticket_lock:
             self._download_tickets.clear()
+        if self._default_staging:
+            try:
+                Path(self.staging_dir).rmdir()
+            except OSError:
+                pass
 
     def _adb(self) -> AdbClient:
         return self.adb_factory(serial=resolve_serial_ready(self.serial))

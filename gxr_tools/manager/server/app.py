@@ -45,10 +45,12 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
     async def lifespan(application: FastAPI):
         application.state.apps.install.cleanup()
         application.state.files.cleanup()
+        application.state.homes.cleanup()
         yield
         application.state.debug.shutdown()
         application.state.apps.install.cleanup()
         application.state.files.cleanup()
+        application.state.homes.cleanup()
         application.state.home_library.cleanup()
 
     app = FastAPI(title="GXR Manager", lifespan=lifespan)

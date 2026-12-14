@@ -111,6 +111,7 @@ async def upload_file(
     if size_hint > files.max_upload_bytes:
         raise HTTPException(status_code=413, detail=limit)
 
+    files.ensure_staging()
     fd, raw_path = tempfile.mkstemp(dir=files.staging_dir, prefix="upload-", suffix=".part")
     temp_path = Path(raw_path)
     size = 0

@@ -340,6 +340,18 @@ def test_staged_files_cannot_be_removed_during_an_install(tmp_path):
         manager.clear()
 
 
+def test_cleanup_prunes_empty_sibling_staging(tmp_path):
+    manager = InstallManager(
+        serial="fake",
+        reports_dir=str(tmp_path / "reports"),
+        adb_factory=lambda serial=None: FakeInstallAdb(),
+    )
+    sibling = manager.staging_root.parent / "99999"
+    sibling.mkdir(parents=True)
+    manager.cleanup()
+    assert not sibling.exists()
+
+
 def test_install_requires_confirmation(tmp_path):
     adb = FakeInstallAdb()
     manager = _manager(tmp_path, adb)

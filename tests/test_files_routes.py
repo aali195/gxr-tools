@@ -33,6 +33,9 @@ class FakeFiles:
         self.calls = []
         self.used_ticket = False
 
+    def ensure_staging(self):
+        Path(self.staging_dir).mkdir(parents=True, exist_ok=True)
+
     def _check(self):
         if self.error is not None:
             raise self.error

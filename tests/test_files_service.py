@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -228,6 +229,47 @@ def test_cleanup_removes_staging_files(tmp_path):
     temp.write_bytes(b"x")
     service.cleanup()
     assert not temp.exists()
+
+
+def test_cleanup_removes_default_staging_dir(tmp_path):
+    service = FilesService(
+        serial="fake",
+        reports_dir=str(tmp_path / "reports"),
+        adb_factory=lambda **kwargs: FakeFileAdb(),
+    )
+    staging = Path(service.staging_dir)
+    assert staging.is_dir()
+    service.cleanup()
+    assert not staging.exists()
+
+
+def test_ensure_staging_recreates_after_cleanup(tmp_path):
+    service = FilesService(
+        serial="fake",
+        reports_dir=str(tmp_path / "reports"),
+        adb_factory=lambda **kwargs: FakeFileAdb(),
+    )
+    staging = Path(service.staging_dir)
+    service.cleanup()
+    assert not staging.exists()
+    service.ensure_staging()
+    assert staging.is_dir()
+
+
+def test_startup_prunes_empty_staging_dirs(tmp_path):
+    service = FilesService(
+        serial="fake",
+        reports_dir=str(tmp_path / "reports"),
+        adb_factory=lambda **kwargs: FakeFileAdb(),
+    )
+    stale = Path(service.staging_dir).parent / "99999"
+    stale.mkdir()
+    FilesService(
+        serial="fake",
+        reports_dir=str(tmp_path / "reports"),
+        adb_factory=lambda **kwargs: FakeFileAdb(),
+    )
+    assert not stale.exists()
 
 
 def test_upload_rejects_folder_with_same_name(tmp_path):

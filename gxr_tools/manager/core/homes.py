@@ -445,6 +445,13 @@ class HomesService:
             local.unlink(missing_ok=True)
 
     # -------------------------------------------------------------- retention
+    def cleanup(self) -> None:
+        for path in (self.staging_dir, self.staging_dir.parent):
+            try:
+                path.rmdir()
+            except OSError:
+                break
+
     def _prune_staging(self) -> None:
         try:
             entries = list(self.staging_dir.parent.iterdir())
@@ -455,7 +462,7 @@ class HomesService:
             if path == self.staging_dir or not path.is_dir():
                 continue
             try:
-                if path.stat().st_mtime < cutoff:
+                if not any(path.iterdir()) or path.stat().st_mtime < cutoff:
                     shutil.rmtree(path, ignore_errors=True)
             except OSError:
                 log.debug("could not prune staging directory %s", path, exc_info=True)

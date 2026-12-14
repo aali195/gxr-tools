@@ -20,6 +20,22 @@ def _service(tmp_path):
     return HomesService(serial="fake", reports_dir=str(tmp_path / "reports"), adb_factory=lambda **_: None)
 
 
+def test_cleanup_removes_empty_staging_dir(tmp_path):
+    service = _service(tmp_path)
+    service.staging_dir.mkdir(parents=True)
+    service.cleanup()
+    assert not service.staging_dir.exists()
+    assert not service.staging_dir.parent.exists()
+
+
+def test_startup_prunes_empty_staging_dirs(tmp_path):
+    service = _service(tmp_path)
+    stale = service.staging_dir.parent / "99999"
+    stale.mkdir(parents=True)
+    _service(tmp_path)
+    assert not stale.exists()
+
+
 def test_deploy_metadata_from_dict_preserves_known_fields():
     meta = DeployMetadata.from_dict(
         {

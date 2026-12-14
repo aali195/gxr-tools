@@ -1,15 +1,24 @@
 import json
 from pathlib import Path
 
+import pytest
 from PIL import Image
 from typer.testing import CliRunner
 
+from gxr_tools.home_creator.cli import app as cli_module
 from gxr_tools.home_creator.cli.app import app
 
 
 def _image(path: Path) -> Path:
     Image.new("RGB", (1024, 512), (40, 80, 120)).save(path, format="JPEG", quality=90)
     return path
+
+
+def test_main_help_does_not_create_layout(monkeypatch, tmp_path):
+    monkeypatch.setenv("GXR_RUNTIME_DIR", str(tmp_path))
+    with pytest.raises(SystemExit):
+        cli_module.main(["--help"])
+    assert not (tmp_path / "homes").exists()
 
 
 def test_cli_pano_build_and_inspect(tmp_path):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import tempfile
 from pathlib import Path
 
@@ -306,9 +307,11 @@ def version() -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    args = sys.argv[1:] if argv is None else argv
     try:
-        ensure_layout()
-        app(args=argv)
+        if args and not any(arg in {"--help", "-h"} for arg in args) and args != ["version"]:
+            ensure_layout()
+        app(args=args)
     except (ProjectError, AssetError, AudioError, PanoramaError, ArtifactError) as exc:
         _fail(exc)
 

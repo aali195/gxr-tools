@@ -117,7 +117,7 @@ class InstallManager(InstallPlanMixin, InstallJobMixin):
             if entry == self.staging_root or not entry.is_dir():
                 continue
             try:
-                if now - entry.stat().st_mtime > STAGING_RETENTION_S:
+                if not any(entry.iterdir()) or now - entry.stat().st_mtime > STAGING_RETENTION_S:
                     shutil.rmtree(entry, ignore_errors=True)
             except OSError:
                 log.debug("could not prune staging folder %s", entry, exc_info=True)
