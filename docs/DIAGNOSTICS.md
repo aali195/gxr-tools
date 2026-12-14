@@ -2,38 +2,24 @@
 
 [Documentation home](README.md) | [Manager guide](MANAGER.md) | [Profiler](PROFILER.md) | [Commands](COMMANDS.md) | [Crash & soft-reboot log reference](gxr-findings/crash-logs.md)
 
-The **GXR Manager > Diagnostics** tab is a one-click, read-only health snapshot for the headset. Use it after
-an unexpected restart, a crash, a hang, or any time the headset behaves strangely and you want to know
-what Android recorded.
+**GXR Manager > Diagnostics** takes a one-click, read-only health snapshot. Use it after an unexpected
+restart, crash, hang, or when the headset behaves strangely and you want to know what Android recorded.
 
 It does not record continuously and does not create a run. Every snapshot is saved locally as JSON
 and Markdown under `reports/debug/` next to the exe.
 
 ## When to use it
 
-- The headset **soft-rebooted** (screen restarted but the device did not power off).
-- An app **crashed**, froze, or disappeared.
-- Tracking, passthrough, or the UI started behaving oddly.
-- You want to check whether the headset is in a **rescue / boot-loop** state.
-- You are about to report a problem and need evidence.
-
-Collect soon after the event. Android's logcat buffers are rings and can rotate quickly. Dropbox and
-tombstones often survive longer, but they are not guaranteed.
+Use it after a soft reboot, crash, hang, rescue/boot loop, or before reporting a problem. Collect soon:
+logcat buffers rotate quickly; Dropbox and tombstones survive longer but are not guaranteed.
 
 ## Quick start
 
-1. Connect the headset over ADB. The UI needs a single paired device, or pass `--serial`.
-2. Open **GXR Manager**, then **Diagnostics**.
-3. Choose the options you need:
-   - **Root extras** - asks `su` for data that normal shell cannot read. It may prompt.
-   - **Read tombstone / ANR files** - reads recent native crash and ANR files. Requires root.
-   - **Kernel log / pstore** - reads `dmesg`, `last_kmsg`, and the pstore listing. Requires root.
-   - **Log lines per buffer** - how much recent logcat to include. The default is 1500; higher values
-     capture more history but make the saved report larger.
-4. Press **Collect snapshot**.
-5. Wait for the status badge to change from `running` to `done`. A normal unrooted snapshot takes a
-   few seconds; root and tombstone reads can take longer.
-6. Read **Findings** first. Expand **Raw sections** only when you need the original log lines.
+1. Connect the headset and open **GXR Manager > Diagnostics**.
+2. Choose **Root extras**, **Read tombstone / ANR files**, **Kernel log / pstore**, or a different log
+   line count as needed. Root options may prompt.
+3. Press **Collect snapshot** and wait for `done`.
+4. Read **Findings** first; expand **Raw sections** only for the original log lines.
 
 ## What the cards mean
 
@@ -48,9 +34,8 @@ Plain-language issues ordered by severity:
 | **Info** | Useful context, or a historical record. It may not be related to the current problem. |
 | **OK** | No recognized crash signature was found in the collected data. |
 
-The analyzer is conservative. It can say "this is a native crash in process X" without claiming why
-it crashed. A new crash reason is still shown with its process, signal, abort message, and stack; it
-does not need a special rule in the code.
+The analyzer reports the crash location and evidence, not the cause. Unknown crash reasons still show
+their process, signal, abort message and stack.
 
 ### Crashes
 
@@ -81,7 +66,7 @@ a normal crash block, especially:
 - `ANR`
 - `LOW_MEMORY`
 
-Some of these records can be old. The latest records are shown first.
+The latest records are shown first.
 
 ### Boot & rescue
 
@@ -92,9 +77,8 @@ tell them apart.
 
 ### Thermal context
 
-Current thermal status, AP/WIFI/LRP temperatures, fan step, battery, DDR and GPU values. These are
-**context**, not proof that heat caused a crash. A hot headset can still have a software crash, and
-a cool headset can still have a kernel fault.
+Current thermal status, AP/WIFI/LRP temperatures, fan step, battery, DDR and GPU values. Treat these
+as context, not proof of cause.
 
 ### Root evidence
 
@@ -168,9 +152,6 @@ sharing. Prefer the Markdown summary plus the relevant finding excerpts for a bu
 | `no adb device` | Reconnect wireless ADB; see [device selection](CLI.md#device-selection). |
 | `su` prompt or root unavailable | Re-enable DFroot/KernelSU, then collect again. |
 | Tombstones say `Permission denied` | Use **Root extras**, or collect `adb bugreport` and inspect its tombstone section. |
-| No crashes found | The crash may have rotated; enable tombstone reading and check Dropbox/exit history. |
-| Everything is historical | Check the timestamps in the cards. Collect immediately after the next event. |
-| Thermal values look high | Treat them as context, not a cause. Check the crash stack and boot reason first. |
 | Rescue count keeps rising | Avoid repeated reproduction; the rescue path can escalate to settings resets. |
 | Snapshot takes a long time | Root/tombstone/dmesg reads are slower. Reduce log lines or disable root extras. |
 

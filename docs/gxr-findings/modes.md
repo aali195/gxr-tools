@@ -55,7 +55,7 @@ Effects: caps display + XR to 60 Hz, sets CPU/GPU perf votes to `POWER_SAVING`, 
 
 ### Hand tracking disabled (Power + Volume Up + Volume Down)
 
-Genuinely **suspends** hand tracking - it does **not** keep running in the background.
+Hand tracking is **suspended**, not kept running in the background.
 
 | metric | hand on | hand off |
 |---|---|---|

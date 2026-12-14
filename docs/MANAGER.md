@@ -17,39 +17,17 @@ focused on recording, runs, comparison and reports.
 | [Homes](HOMES.md) | List, import, deploy and remove home environments; install exports; freeze the store refresh; open the headset picker. | Yes, after confirmation; root required for custom and downloaded homes |
 | [Settings](SETTINGS.md) | Reversible device settings, including advanced and testing-only keys. | Yes, after confirmation |
 
-## When to use the manager
-
-- After an unexpected restart, crash or hang: **Diagnostics**.
-- To inspect, disable, remove, restore or uninstall a package: **Apps**.
-- To apply a per-app FPS cap or render scale on a supported title: **Apps > package detail > Performance overrides**.
-- To install or update an app: **Installer**.
-- To pull logs, screenshots or configs, or push files: **Files**.
-- To inspect or deploy Galaxy XR home environments: **Homes**.
-- To change XR, display, update or testing settings: **Settings**.
-
-Use **GXR Profiler** instead when you want a timed recording, a before/after comparison or a shareable
-HTML report.
+Use **GXR Profiler** instead for timed recordings, before/after comparisons and shareable reports.
 
 ## Running both apps
 
-Keep `gxr-profiler.exe` and `gxr-manager.exe` in the same folder. The profiler writes a small
-`recording.json` heartbeat while a run is active; the manager reads it and blocks device-changing
-actions in Apps, Installer and Settings while the profiler records. The manager shows a red banner
-while the profiler is recording.
-
-The CLI executables are distributed in `gxr-tools-cli-<version>.zip`. Extract that ZIP into the same
-folder as the GUI executables if you want CLI recordings to share the recording lock. If you extract
-it elsewhere, set `GXR_STATE_DIR` to the folder containing `recording.json`.
+Keep the profiler and manager in the same folder. The profiler writes a `recording.json` heartbeat
+while a run is active; the manager reads it and blocks device-changing actions in Apps, Installer and
+Settings while the profiler records.
 
 Both apps use ADB independently. The manager handles device-changing actions; the profiler only reads
-telemetry, so they can run together safely. When no device is ready, both apps show a **Connect
-headset** banner. It accepts the Wireless debugging IP/port and optional pairing port/code, then runs
-`adb connect` (or `adb pair` first). **Retry** re-checks the current ADB status, and **Close** hides
-the banner while leaving a compact **Connect headset** button. The banner checks at startup, on
-**Connect**/**Retry**, and when the window regains focus; it does not poll.
-
-If you move one executable elsewhere, set `GXR_STATE_DIR` to a shared folder for both processes so
-the recording lock still works.
+telemetry, so they can run together safely. See the [CLI device-selection notes](CLI.md#device-selection)
+for the Connect headset flow and CLI recording-lock setup.
 
 ## Device-change safety
 
@@ -74,23 +52,5 @@ See [Apps safety](APPS.md#safety), [Settings safety](SETTINGS.md#safety),
 [Homes safety](HOMES.md#safety) and [Diagnostics](DIAGNOSTICS.md) for
 tool-specific notes.
 
-## Manager CLI
-
-```powershell
-gxr-manager-cli.exe ui        # open the manager UI
-gxr-manager-cli.exe status    # devices + whether the profiler is recording
-```
-
-Device changes stay in the UI confirmation flow; they are intentionally not exposed as terminal
-commands. See the [CLI reference](CLI.md#gxr-manager-cli).
-
-## Detailed guides
-
-- [Diagnostics](DIAGNOSTICS.md)
-- [Apps, installer & services](APPS.md)
-- [Files](FILES.md)
-- [Homes](HOMES.md)
-- [Home creator guide](HOME_CREATOR.md)
-- [Settings](SETTINGS.md)
-- [Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md)
-- [Background processes & debloat](gxr-findings/debloat.md)
+See the [CLI reference](CLI.md#gxr-manager-cli) for the manager `ui`/`status` commands. Device changes
+stay in the UI confirmation flow and are not exposed as terminal commands.

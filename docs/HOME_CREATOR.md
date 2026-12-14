@@ -7,14 +7,12 @@ standalone program and Python package; it never talks to ADB. GXR Manager import
 its `.gxrhome` output and uploads it to the headset.
 
 The windowed `gxr-home-creator.exe` opens the editor; `gxr-home-creator-cli.exe`
-is the scriptable build. The Python console command is `gxr-home-creator`.
+is the scriptable build. From source, run `gxr-home-creator ui` (use `--browser` on Linux; see the
+[Linux guide](LINUX.md)).
 
 ## Commands
 
 ```powershell
-gxr-home-creator ui --port 8768       # open the editor (source install)
-gxr-home-creator ui --browser         # default browser instead of WebView2
-
 gxr-home-creator-cli.exe pano day.jpg --name "My Home" --package dev.gxr.homes.myhome `
     --environment myhome --yaw 0 --size 8k -o homes/exports/myhome.gxrhome
 gxr-home-creator-cli.exe build home.project.json -o homes/exports/myhome.gxrhome
@@ -26,10 +24,7 @@ gxr-home-creator-cli.exe bundle work/myhome -o homes/exports/myhome.gxrhome
 gxr-home-creator-cli.exe keygen
 ```
 
-Double-click `gxr-home-creator.exe` to open the editor; it accepts the same `ui`
-options from a terminal.
-
-Keys, projects and exports live next to the executable:
+Keys, projects and exports live in the runtime folder:
 
 ```
 homes/
@@ -47,8 +42,6 @@ homes/
   exports/
     myhome.gxrhome
 ```
-
-Source runs use the current directory, or `GXR_RUNTIME_DIR` when set.
 
 ## Panorama mode
 
@@ -149,45 +142,29 @@ The vendored signing implementation is public-domain code from
 
 ![Creator editor](screenshots/creator/editor.png)
 
-The editor uses the manager's card/header styling and a three-column workspace:
+The editor has three areas:
 
-- **Projects/settings** - recent projects, new home, package, environment,
-  version, Auto day/night, texture size, JPEG quality and project deletion.
-  Changes save immediately.
-- **Variants/assets** - panorama, thumbnail and ambient OGG/Opus per variant.
-  A live validation summary enables **Build .gxrhome** only when the project is
-  valid. Several panorama variants can be included in one bundle.
-- **Preview** - interactive three.js panorama, audio waveform/player and picker
-  card. Drag to look around; the yaw slider sets the forward view and snaps the
-  camera back to it.
+- **Projects/settings** - recent projects, package/environment, version, Auto day/night, texture size
+  and JPEG quality.
+- **Variants/assets** - panorama, thumbnail and ambient audio per variant. **Build .gxrhome** is
+  enabled only when the project is valid.
+- **Preview** - three.js panorama, audio waveform/player and picker card. The yaw slider sets the
+  forward view.
 
-The browser shell is token-guarded and only binds to `127.0.0.1`. The UI never
-touches the headset; use GXR Manager to import and deploy. The creator remembers
-the last open project. Deleting a project removes its folder under
-`homes/projects` and its local library copy under `homes/library`; exported
-`.gxrhome` bundles are kept.
+The creator remembers the last open project. Deleting a project removes `homes/projects/<name>` and
+its `homes/library` copy; exported `.gxrhome` bundles are kept.
 
-The `preview` CLI command emits panorama and thumbnail previews plus
-`report.json` for non-GUI inspection.
+The `preview` CLI command emits panorama/thumbnail previews plus `report.json`.
 
 ## Dependencies
 
-- `Pillow` - image decoding, resizing and thumbnails
-- `soundfile` - stereo-to-4-channel ambisonic conversion and waveform peaks
-- `cryptography` - keys, certificates and signing
-- `numpy` - perspective preview sampling
-- `typer` / `rich` - CLI
-- `fastapi` / `uvicorn` - local editor server
-- `pywebview` - native window (falls back to the default browser)
-
-The editor vendors three.js r160 for the local WebGL panorama preview; the
-license is in `gxr_tools/home_creator/server/web/vendor/three/LICENSE`.
+Dependencies are declared in `pyproject.toml`. The editor vendors three.js r160 for the WebGL
+preview; the license is in `gxr_tools/home_creator/server/web/vendor/three/LICENSE`.
 
 ## Non-goals
 
 - Installing or modifying stock Samsung environments
 - Writing Home preferences
-- Talking to ADB
 - Custom shaders or particle systems
 - Redistributing stock Samsung assets
 - User-supplied GLB models or custom IBL/HDR lighting (future investigation)

@@ -4,7 +4,9 @@
 
 > **Hardware state: MIXED.** Stock before 2026-11-01; SoC thermal-modded after.
 
-The original SoC thermal solution was replaced with phase-change pads and copper shims on the SoC. The DRAM and Wi-Fi chips were deliberately left untouched. Seven numbered scenarios were recorded before and after the mod on the same SM-I610 (build `I610UEU2AZF3`), plus a set of in-between runs while the assembly settled.
+The original SoC thermal solution was replaced with phase-change pads and copper shims. The DRAM and
+Wi-Fi chips were left untouched. Seven numbered scenarios were recorded before and after the mod on
+the same SM-I610 (build `I610UEU2AZF3`), plus in-between runs while the assembly settled.
 
 - Before: 2026-10-31 20:20-23:44 UTC.
 - In-between: 2026-11-01 04:03 to 2026-11-02 04:05 UTC.
@@ -13,7 +15,9 @@ The original SoC thermal solution was replaced with phase-change pads and copper
 - Cooldown between tests: headset put down until the CPU was around 50 C.
 - Room temperature reading: **~25 C before**, **~24 C after**. These are rough, uncalibrated readings, not lab-grade ambient measurements.
 
-This page separates what the run data shows from what it cannot show. The short version: the mod is effective on the SoC and power path, removes thermal status 4, and unlocks sustained performance. It does not fix HDR, it does not stop the fan reaching step 7 under the heaviest loads, and it does not cool the untouched Wi-Fi/DRAM hotspots much.
+The mod cools the SoC and power path, removes thermal status 4, and unlocks sustained performance. It
+does not fix HDR, the fan still reaches step 7 under the heaviest loads, and the untouched Wi-Fi/DRAM
+hotspots improve little.
 
 ## In plain terms
 
@@ -242,10 +246,10 @@ The after run is 10.6 C cooler on CPU and 7.7 C cooler on GPU, two fan steps low
 
 ### Headline findings
 
-- **The SoC itself is substantially cooler under load.** Across loaded tests 1 and 3-7, the CPU sensor mean fell **7.8-14.9 C** and the GPU mean fell **5.3-10.1 C**. CPU peak fell 8.8-15.2 C and GPU peak fell 7.7-12.1 C. The idle-on-desk baseline was unchanged (CPU 47.0 -> 44.7 C, GPU 45.0 -> 44.0 C, AP 43.3 -> 42.6 C), which is exactly what a cooling mod should look like.
+- **The SoC itself is substantially cooler under load.** Across loaded tests 1 and 3-7, the CPU sensor mean fell **7.8-14.9 C** and the GPU mean fell **5.3-10.1 C**. CPU peak fell 8.8-15.2 C and GPU peak fell 7.7-12.1 C. The idle-on-desk baseline was unchanged (CPU 47.0 -> 44.7 C, GPU 45.0 -> 44.0 C, AP 43.3 -> 42.6 C).
 - **Board/power-path sensors improved less than the SoC.** AP fell 3.1-7.9 C and LRP fell 0.7-6.7 C (2.7-6.7 C in the heavier tests 3-7). The CPU/GPU data is the direct measure of the mod; AP/LRP are secondary board-level indicators.
 - **Global thermal status dropped in every loaded test.** Test 4 went from 1->2 to 1, test 5 from 4 to 3, test 6 from 4 to 2, and test 7 from 3 to 2. **Status 4 was not observed at all after the mod.**
-- **It buys performance, not just lower temperatures.** Test 5 went from 53.1 fps against a 72 Hz target to 73.2 fps against 90 Hz, with the CPU cap rising from 1.38 to 1.92 GHz. Test 6 went 79.4 -> 85.3 fps, test 7 went 87.6 -> 90.4 fps, and the head camera stayed at 60 fps in tests 6/7 instead of being halved to 30 fps by status 3.
+- **It also improves performance.** Test 5 went from 53.1 fps against a 72 Hz target to 73.2 fps against 90 Hz, with the CPU cap rising from 1.38 to 1.92 GHz. Test 6 went 79.4 -> 85.3 fps, test 7 went 87.6 -> 90.4 fps, and the head camera stayed at 60 fps in tests 6/7 instead of being halved to 30 fps by status 3.
 - **The fan is lower only in light/moderate workloads.** It dropped in tests 1, 3, 4 and 7, but still reached step 7 in 8K HDR and Virtual Desktop.
 - **It did not fix the other hotspots.** In streaming/HDR workloads the WIFI sensor remained the hottest named sensor at 75-78 C, DDR sat at 69-74 C, and 8K HDR still hit status 3, fan 7, ~99% GPU busy and ~73 fps against 90.
 - **There is no evidence that status 4 limits Wi-Fi speed.** The Wi-Fi sensor has no HAL hot-throttling thresholds. Status 4 lined up with the LRP power-path threshold (65 C), and the only status-4 streaming run held ~498 Mbps with zero drops/errors. See [status 4 and Wi-Fi](#status-4-and-wi-fi).

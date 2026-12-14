@@ -158,45 +158,15 @@ device_info   # one-time device/build/region/manufacture/setup/panel/display/aud
 
 ## Data sources
 
-Read-only sources: a **logcat stream** + a **1 Hz poll**. Full command and cadence reference: [COMMANDS.md](COMMANDS.md).
+Read-only sources: a **logcat stream** plus a **1 Hz poll**. The full command and cadence reference is
+[COMMANDS.md](COMMANDS.md).
 
-| Metric | Source |
-|---|---|
-| Named temps: CPU0-5, GPU0-7, nsp0-2, AP, skin, WIFI, LRP, BAT, CHG, USB | `dumpsys thermalservice` (HAL, 1 Hz) + logcat `thermal_changed`, `SSRM:Temperature` |
-| Throttle severity per sensor + global thermal status | `dumpsys thermalservice` + `thermal_changed`, `DynamicPolicyManager` |
-| Fan step (observed 1-7) | logcat `SSRM:w limitFanStrength` |
-| CPU thermal caps (`scaling_max_freq`) + Dvcsh limits | sysfs `/sys/.../cpufreq/policy*/scaling_max_freq`, logcat `ThermalManagerService` |
-| XR FPS vs target, frame drops/s, CPU/GPU/RAM util | logcat `DynamicPolicyManager` |
-| Display refresh Hz + power-save state (`disp_hz`, `psm`) | logcat `DynamicPolicyManager` |
-| Camera/tracking service ingest rates (`cam_eye_fps`, `cam_head_fps`, `cam_hand_fps`, `irled_fps`) | logcat `XrHeartbeat` service heartbeats |
-| Raw CIB stream rates (`cib_ht/hat/eyet/depthinput/depthtof_fps`, and `P-` variants) | logcat `[CIB]` `client_state` |
-| Controller connection/battery/tracking | logcat `SXRC_TSVC`, `SXRC_POSE`, `CpmInput` |
-| Passthrough mode / running | logcat `PassthroughStateManager`, `dumpsys cpm` (`XrPassthroughController`) |
-| CPU per-core freq + policy max, GPU clock/busy/temp/throttle | sysfs `/sys/.../cpufreq`, `/sys/class/kgsl/kgsl-3d0` |
-| AP/LRP/WiFi thermistor, load | `sec-*-thermistor`, `/proc` |
-| Battery level/temp/AC/USB/status, derived drain rate | `dumpsys battery` (state cadence) |
-| DDR (RAM) temperature | sysfs `/sys/class/thermal/thermal_zone15/temp` (`type=ddr`, fallback by zone type, 1 Hz) |
-| Video, camera, AOSS/CPUSS and raw CPU temperatures | sysfs `/sys/class/thermal/thermal_zone*/type` + `temp` (1 Hz) |
-| Power rail voltage/current/power | sysfs power-rail monitor (`max34427`), `all_ch1` (1 Hz) |
-| Power rail energy | derived from rail power (1 Hz) |
-| Battery drain rate | derived from `dumpsys battery` level |
-| RAM total/used/cached/available, swap, zram, memory pressure | `/proc/meminfo`, `/proc/pressure/memory`, `/sys/block/zram0/mm_stat` |
-| CPU utilisation per core, runnable tasks | `/proc/stat` |
-| Storage capacity, free space, used % | `df -k /data` |
-| WiFi link (Tx/Rx link speed, RSSI, band), packet/retry/loss rates | `cmd wifi status` |
-| WiFi actual Rx/Tx throughput, dropped/errors | `/proc/net/dev` (`wlan0`) |
-| Fan RPM/PWM | sysfs `/sys/class/sec_fan/fan/*` (root, read-only `su -c`) |
-| Per-process CPU / RSS / GPU-mem / per-UID net / type / OOM | `dumpsys cpuinfo`, `ps`, `/proc/<pid>/stat`, `/proc/<pid>/oom_score_adj`, `pm list packages`, `dumpsys gpu`, `dumpsys netstats` |
-| Per-process disk I/O | `/proc/<pid>/io` (root, `su -c`, with `--root --processes`) |
-| Video decoder component/MIME/resolution/HDR format, hardware vs software | `dumpsys media.metrics` (codec session records) |
-| Display brightness, HDR capability + active HDR | `dumpsys display`, `dumpsys SurfaceFlinger` (layer dataspaces) |
-| Disk throughput, IOPS, busy time, latency | `/proc/diskstats` (delta between 1 Hz polls) |
-| I/O pressure | `/proc/pressure/io` (PSI avg10) |
-| Manufacture date | `getprop ril.manufacturedate` (`YYYYMMDD`) |
-| Region / sales code / locale | `mdc.country_code`, `mdc.countryiso_code`, `ro.csc.sales_code`, `persist.sys.locale` |
-| Measured IPD + eye/face calibration dates | OpenPX calibration files (root, read-only) + calibration settings |
-| Guardian/boundary state | secure `guardian_*` + system `guardian_*` / `toggle_guardian` settings |
-| Approximate first setup date | earliest mtime of user settings markers (root, read-only) |
+- **1 Hz poll**: sysfs and `/proc` for CPU/GPU, thermal zones, memory, disk and network; plus
+  `dumpsys thermalservice`, battery and Wi-Fi state.
+- **Logcat**: thermal/fan events, XR frame pacing, controllers, passthrough, camera heartbeats and
+  other event-derived values.
+- **Slower samplers**: media/display/audio, processes, sensors and radios.
+- **Root-only reads**: fan RPM/PWM, panel/calibration, per-process I/O and app data size.
 
 ## Safety & fair runs
 
@@ -218,6 +188,6 @@ every topic and summarises the key results.
 - [`COMMANDS.md`](COMMANDS.md) - every capture command, polling cadence and root requirement.
 - [`examples/`](examples/) - curated, sanitized snippets and device quirks worth citing.
 
-Raw captures are deliberately not stored in the repository. Add only small, sanitized, read-only
-outputs (or the command plus a short excerpt). Do not add serial numbers, account names, Wi-Fi
+Raw captures are not stored in the repository. Add only small, sanitized, read-only outputs (or the
+command plus a short excerpt). Do not add serial numbers, account names, Wi-Fi
 identifiers, or other personal data.

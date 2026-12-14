@@ -27,12 +27,11 @@ On Linux the same apps run from a source checkout with `--browser`; see the
 
 **Linux (source checkout):**
 
-- Python 3.11+, a desktop browser and `adb`; see the [Linux guide](docs/LINUX.md) for setup
+- Python 3.11+, a desktop browser and `adb`
 
 ## Quick start
 
-1. On Windows, download the executables from the GitHub releases. On Linux, run from a source
-   checkout as described in the [Linux guide](docs/LINUX.md).
+1. Download the Windows executables from the GitHub releases.
 2. Pair and connect the headset:
 
    ```bash
@@ -68,37 +67,6 @@ On Linux the same apps run from a source checkout with `--browser`; see the
 1. Open **GXR Home Creator** and add a 2:1 panorama.
 2. Set the forward view, optional thumbnail and ambient audio.
 3. Build the `.gxrhome`, then import it in **GXR Manager > Homes**.
-
-## Features
-
-### GXR Profiler
-
-- Read-only 1 Hz recording with thermal, CPU/GPU/NPU, fan, XR, display, battery, power, memory,
-  storage, network, media/audio and controller telemetry.
-- Lightweight headset preview without saving a run.
-- Run and compare views with tables, overlaid graphs, process timelines and section sub-tabs.
-- Pinned metrics/processes and lowest/highest-average highlighting.
-- Self-contained HTML export with common Wi-Fi/device identifiers redacted.
-- Optional root extras for fan RPM/PWM, panel, calibration, per-process disk I/O and app data size.
-
-### GXR Manager
-
-- **Diagnostics** - crash, boot/rescue, Dropbox, exit-info and thermal snapshots.
-- **Apps** - inspect packages, run confirmed actions and apply Game Mode overrides.
-- **Installer** - stage and install APK, OBB and XAPK files after command review.
-- **Files** - browse, download, upload, rename, move and delete; optional root for system paths.
-- **Settings** - grouped, reversible device settings with persistence and safety notes.
-- **Homes** - list, import, deploy and remove custom homes; install or update exports from `homes/exports`; freeze the store refresh; open the picker.
-  Custom homes require root and are added alongside each other.
-
-### GXR Home Creator
-
-- Windowed editor plus standalone CLI for signed, data-only home APKs.
-- Panorama-first: 2:1 images, yaw, thumbnails and ambient OGG/Opus converted to 4-channel ambisonics.
-- 4K or 8K equirectangular output (Home's texture limit is 8192 wide).
-- Day/night variants and the Auto day/night picker theme.
-- Live three.js preview, audio waveform and picker card.
-- Produces a `.gxrhome` that GXR Manager imports; no ADB or stock assets.
 
 ## Screenshots
 
@@ -177,56 +145,17 @@ uninstalls or modifies packages. Details:
 
 ## Documentation
 
-### GXR Profiler
-
-- [Profiler guide](docs/PROFILER.md)
-- [CLI reference](docs/CLI.md#gxr-profiler-cli)
-- [Capture commands](docs/COMMANDS.md)
-- [Research & findings](docs/gxr-findings/README.md)
-
-### GXR Manager
-
-- [Manager guide](docs/MANAGER.md)
-- [Diagnostics](docs/DIAGNOSTICS.md)
-- [Apps, installer & services](docs/APPS.md)
-- [Files](docs/FILES.md)
-- [Settings](docs/SETTINGS.md)
-- [Homes](docs/HOMES.md)
-- [Hidden and experimental ADB settings](docs/HIDDEN_ADB_SETTINGS.md)
-
-### GXR Home Creator
-
-- [Home creator guide](docs/HOME_CREATOR.md)
-
-### Shared
-
-- [Documentation home](docs/README.md)
-- [Linux source checkout](docs/LINUX.md)
+See the [documentation index](docs/README.md) for all guides.
 
 ## Development and local data
 
-GXR Tools Windows releases contain three GUI executables plus one optional CLI ZIP:
+Windows releases contain three GUI executables plus `gxr-tools-cli-<version>.zip` with the terminal
+builds. See [development, tests and packaging](docs/DEVELOPMENT.md) for builds and the
+[CLI reference](docs/CLI.md) for the CLI ZIP and recording-lock setup.
 
-- `gxr-profiler.exe`
-- `gxr-manager.exe`
-- `gxr-home-creator.exe`
-- `gxr-tools-cli-<version>.zip` with the three `*-cli.exe` terminal builds
-
-Extract the CLI ZIP into the same folder as the GUI executables if you want the profiler CLI
-recording lock to be shared with GXR Manager. If you extract it elsewhere, set `GXR_STATE_DIR` to the
-folder containing `recording.json`. The CLI ZIP also includes `CLI-README.txt` and
-`CLI-SHA256SUMS.txt`.
-
-Building from source requires Python 3.11+; see
-[development, tests and packaging](docs/DEVELOPMENT.md). For Linux, see the
-[Linux source checkout guide](docs/LINUX.md).
-
-In packaged Windows builds, `runs/` and `reports/` are created next to the profiler executable.
-Manager staging, backups and logs live next to the manager executable. The home creator uses
-`homes/` for keys, projects and exports. Source runs use the current working directory; run from the
-checkout root so the profiler and manager share the same runtime folder. Keep these folders writable,
-and do not share raw runs without checking them; exported HTML redacts common network/device
-identifiers.
+Packaged Windows builds keep `runs/`, `reports/`, `homes/`, staging and `settings.json` next to the
+executable. Source runs use the current working directory. Keep these folders writable, and do not
+share raw runs without checking them; exported HTML redacts common network/device identifiers.
 
 The UIs use local ports **8765** (profiler), **8766** (manager) and **8768** (creator), moving to the
 next free port if taken. The browser UI prints the address it is serving. They can run at once; the

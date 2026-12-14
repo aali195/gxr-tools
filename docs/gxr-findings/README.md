@@ -3,19 +3,7 @@
 [Documentation home](../README.md) | [Profiler guide](../PROFILER.md) | [Commands](../COMMANDS.md) | [Exported reports](reports/README.md)
 
 Measurement findings for the **Samsung Galaxy XR (SM-I610)**, collected with the read-only
-recorder. Each topic page is self-contained: a plain-language summary, the tests and results, the
-short findings, then the full details.
-
-## How to read a topic page
-
-Most pages follow the same order:
-
-1. **In plain terms** - what the result means without the numbers.
-2. **Tests & results** - what was measured, on which runs.
-3. **Findings** - the conclusions, one line each.
-4. **Details** - commands, tables and per-test breakdowns.
-
-A few pages finish with **Caveats**, **next experiments** or commands instead of **Details**.
+recorder. Each topic page has a plain-language summary, tests and results, findings, then details.
 
 ## Hardware state
 
@@ -87,7 +75,7 @@ Thermal status 4 was only observed on the stock unit. See
 - **Low/critical battery added no battery-specific throttle.** Down to 3%, VRChat kept the same
   status-3 caps, `psm=0`, 72 Hz and 421 MHz GPU, with no shutdown
   ([battery follow-up](modes.md#low--critical-battery-follow-up-2026-10-31)).
-- **An immediate standby wake is genuinely cold.** After ~18 min on a desk the device started at
+- **An immediate standby wake starts cold.** After ~18 min on a desk the device started at
   status 0, AP 45 C, fan 1 and the 2.36 GHz cap, and reached status 3 only after 277 s
   ([standby & wake](standby.md)).
 - **Wi-Fi throughput did not collapse after standby.** Standby and immediate-wake runs sustained

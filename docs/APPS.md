@@ -2,31 +2,23 @@
 
 [Documentation home](README.md) | [Manager guide](MANAGER.md) | [Profiler](PROFILER.md) | [Commands](COMMANDS.md) | [Diagnostics](DIAGNOSTICS.md) | [Background processes & debloat](gxr-findings/debloat.md)
 
-The **GXR Manager > Apps** tab lists the packages installed on the headset and lets you disable or
-remove them after an explicit confirmation. The **Installer** tab stages and installs APK/OBB/XAPK
-files. GXR Manager also provides Diagnostics and Settings. GXR Profiler, the recorder app in
-GXR Tools, remains read-only for recording, preview and report export.
+**Apps** lists installed packages and runs confirmed disable/remove actions. **Installer** stages
+APK/OBB/XAPK files for review before installing. GXR Profiler remains read-only.
 
-> The tool uses Android's package manager (`pm`) through ADB. It does **not** delete files
-> from the system image. Stock/system packages are removed for user 0 only and can normally
-> be restored with **Restore**.
+> Removals use Android's package manager. Stock/system packages are removed for user 0 only; the
+> system image is untouched, and **Restore** can bring them back.
 
 ## Quick start
 
-1. Connect the headset over ADB and open **GXR Manager > Apps**.
-2. Press **Load apps** when ADB is ready; after the first load the button becomes **Refresh**.
-3. Use the filters or search box to find a package.
-4. Select a package to open its details in a dialog.
-5. Press **Disable**, **Enable**, **Remove for user 0**, **Restore** or **Uninstall** in that dialog.
-6. Read the confirmation dialog and tick any required data-loss acknowledgement box.
-7. Press the confirmation button.
+1. Connect the headset and open **GXR Manager > Apps**.
+2. Press **Load apps** (then **Refresh**).
+3. Select a package and choose an action from its detail dialog.
+4. Review the confirmation and tick any data-loss acknowledgement.
 
 To install software, open **GXR Manager > Installer**, choose or drop the files, review the plan, and
 confirm. See [Installing APKs and OBB data](#installing-apks-and-obb-data).
 
-After an action the list refreshes and the raw package-manager result is shown under
-**Last action**. Every action is also appended to `reports/apps/app-actions.jsonl` next to
-the executable.
+Every action is appended to `reports/apps/app-actions.jsonl` next to the executable.
 
 ## Installing APKs and OBB data
 
@@ -79,18 +71,8 @@ tab.
 - If you select only OBB files, the target package must already be installed, or you must include
   its APK in the same batch.
 
-### Commands used
-
-```sh
-adb install -r --user 0 <base.apk>
-adb install-multiple -r --user 0 <base.apk> <split_config.arm64_v8a.apk>
-adb shell mkdir -p /sdcard/Android/obb/<package>
-adb push <main.123.com.example.obb> /sdcard/Android/obb/<package>/main.123.com.example.obb
-adb shell stat -c %s /sdcard/Android/obb/<package>/main.123.com.example.obb
-```
-
-The actual command also includes `-d` and `-g` when those options are enabled. Every install is
-verified with `pm path <package>`; every OBB is verified with `stat`.
+The review dialog shows the exact command. Every install is verified with `pm path`; every OBB is
+verified with `stat`.
 
 ### Safety and limits
 
@@ -253,32 +235,26 @@ su -c 'du -sk /data/user/0/<pkg> /data/user_de/0/<pkg> /data/user/0/<pkg>/cache 
 ```
 
 Root is never requested automatically. Enabling root details may show a KernelSU/Magisk prompt.
-Root does not unlock deletion of protected system APKs; the tool deliberately does not remount
-or modify the system image.
+Root does not unlock deletion of protected system APKs; the tool does not remount or modify the
+system image.
 
 ## Safety
 
 - Recording, live preview, diagnostics and exported reports remain read-only. See
   [device-change safety](MANAGER.md#device-change-safety).
-- Apps and Installer actions only run after a local UI action with the local API token and a
-  confirmation flag in the request. Critical packages cannot be installed over, disabled, removed
-  for user 0 or uninstalled.
-- Package IDs are validated and shell-quoted before use. Install filenames are validated and
-  uploaded bytes are stored under the tool's staging folder; client-supplied paths are never
-  executed.
-- There are no free-form shell commands in the UI or API.
-- Actions and installs are appended to `reports/apps/app-actions.jsonl`, a local file that is not
-  included in exported HTML reports. Apps management is not available in offline reports.
+- Actions require the local API token and a confirmation flag. Critical packages cannot be installed
+  over, disabled, removed for user 0 or uninstalled.
+- Package IDs and install filenames are validated; uploaded bytes stay in the staging folder.
+- Actions and installs are appended to `reports/apps/app-actions.jsonl` and excluded from offline
+  reports.
 
 ## Troubleshooting
 
 | Symptom | What to try |
 |---|---|
-| `no adb device` | Reconnect wireless ADB; see [device selection](CLI.md#device-selection). |
 | `could not list packages` | Reconnect ADB and press **Refresh**. Check that `pm list packages` works in `adb shell`. |
 | Action says `Failure [...]` | Android rejected the change. The package may be protected, already removed, or not support the action in its current state. |
 | Package disappeared after removal | Switch the filter to **Removed** and press **Restore** (system packages only). |
-| Data size is blank | Enable **Root details**; root may be unavailable or denied by SELinux. |
 | A feature broke after disabling a package | Re-enable it in the **Removed**/disabled view or **Restore** it, then reboot the headset if needed. |
 
 For debloat context and package lists, see [background processes & debloat](gxr-findings/debloat.md).

@@ -11,16 +11,7 @@ Extract the CLI ZIP into the same folder as the GUI executables to share the pro
 with GXR Manager. If the CLI files live elsewhere, set `GXR_STATE_DIR` to the folder containing
 `recording.json`.
 
-On Linux, use the installed/source commands and the browser UI (`--browser`); see the
-[Linux guide](LINUX.md).
-
 ## GXR Profiler CLI
-
-From a source checkout without installing:
-
-```powershell
-python -m gxr_tools.profiler --help
-```
 
 ### Commands
 
@@ -70,12 +61,6 @@ gxr-profiler devices
 Ctrl-C stops a recording cleanly. Media/audio/display is sampled every 30 s by default. Run
 `gxr-profiler <command> --help` for the complete current flag list.
 
-### Capture profiles
-
-The UI exposes Standard, Detailed and Everything presets plus per-option overrides. Profile
-defaults, cadence details and measured overhead are documented in
-[capture profiles & overhead](PROFILER.md#capture-profiles--overhead).
-
 ## GXR Manager CLI
 
 The manager has a small CLI for opening the UI and checking the connection state:
@@ -83,17 +68,14 @@ The manager has a small CLI for opening the UI and checking the connection state
 ```bash
 gxr-manager-cli.exe ui        # open the manager UI
 gxr-manager-cli.exe status    # devices + whether the profiler is recording
-
-# source checkout / Linux
-gxr-manager ui --browser
-gxr-manager ui --browser --no-open
+gxr-manager ui                # installed/source command
 ```
 
 From a source checkout: `python -m gxr_tools.manager.cli.app ui` or
 `python -m gxr_tools.manager.cli.app status`.
 
-The manager UI commands are intentionally not exposed as terminal actions; device changes still
-require the local UI confirmation flow. See [device-change safety](MANAGER.md#device-change-safety).
+Manager device changes are not exposed as terminal actions; they require the local UI confirmation
+flow. See [device-change safety](MANAGER.md#device-change-safety).
 
 ## Device selection
 

@@ -5,9 +5,8 @@
 **Device:** Samsung Galaxy XR (SM-I610), Android 14, Samsung Home
 `com.samsung.android.app.xr.home` version `1.0.02.4`, KernelSU root.
 
-This page records how the stock Home app discovers environments, the two
-installation paths, the private preference format, and what a custom home may
-contain. It is community/reverse-engineering knowledge, not a Samsung SDK.
+How the stock Home app discovers environments, both installation paths, the private preference
+format, and what a custom home may contain. This is community reverse-engineering, not a Samsung SDK.
 
 ## In plain terms
 
@@ -213,7 +212,7 @@ The applied environment is stored in device-protected preferences:
 }
 ```
 
-GXR Manager deliberately does **not** write this during normal use. It deploys
+GXR Manager does **not** write this during normal use. It deploys
 or removes an environment, then opens:
 
 ```

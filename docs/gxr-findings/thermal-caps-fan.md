@@ -4,7 +4,9 @@
 
 > **Hardware state: MIXED.** Stock before 2026-11-01; SoC thermal-modded after.
 
-This page collects the sensor roles, global thermal status ladder, CPU/camera caps and fan-step mapping in one place, then shows where those limits were hit before the SoC thermal mod and where the mod reduced or failed to reduce them.
+Covers the sensor roles, global thermal status ladder, CPU/camera caps and fan-step mapping, then shows
+where those limits were hit before the SoC thermal mod and where the mod reduced or failed to reduce
+them.
 
 ## In plain terms
 

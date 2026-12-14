@@ -2,10 +2,9 @@
 
 [Documentation home](README.md) | [Manager guide](MANAGER.md) | [Profiler](PROFILER.md) | [Commands](COMMANDS.md) | [Hidden/experimental research](HIDDEN_ADB_SETTINGS.md) | [Apps & services](APPS.md) | [Diagnostics](DIAGNOSTICS.md)
 
-The **GXR Manager > Settings** tab contains grouped, reversible device settings that are not tied to a run.
-Every row shows its current status, default label, persistence and any warning. Advanced and testing
-sections are always shown. Press **Load settings** when ADB is ready; after the first load the button
-becomes **Refresh**.
+**GXR Manager > Settings** contains grouped, reversible device settings. Every row shows its status,
+default label, persistence and warnings. Press **Load settings** when ADB is ready; after the first
+load the button becomes **Refresh**.
 
 > Settings changes are optional writes to the headset. Recording, preview, diagnostics and report
 > export remain read-only.
@@ -396,25 +395,9 @@ Every setting row shows how long the change is expected to last:
 
 The current Settings entries are persistent. Only **Disable performance optimization policy** and
 **Disable fixed Home Space Mode display rate** require root; the rest need no root. KernelSU modules
-that use sysfs, system properties, memory patches, debugfs or background daemons are intentionally not
-represented as Settings toggles; they need their module/service after each rooted startup.
+that use sysfs, system properties, memory patches, debugfs or background daemons are not represented
+as Settings toggles; they need their module/service after each rooted startup.
 
-## Module-only features
-
-These local KernelSU modules are not suitable replacements for Settings toggles:
-
-- Fan control: needs a root daemon to hold `/sys/class/sec_fan/fan/step` away from SSRM.
-- No low-light toast: sets a non-persistent SystemUI property read at class init.
-- Mic gain boost: needs an event-driven audio daemon and affects the shared mic path.
-- Passthrough Anywhere: needs a root daemon, logcat watcher and compositor access.
-- Camera WebStream: needs a native root camera daemon.
-- Display-off on eye loss: needs a root watcher and debugfs DSI commands.
-- Hand-tracking toggle: live-patches `surfaceflinger` memory and resets on reboot.
-- ADB port publisher: needs a root watcher to report the changing port.
-- USB NCM/AOA: needs early boot/configfs/overlay handling.
-- Xbox unknown-key recovery: needs a root input-event watcher.
-- Window curvature: needs a Frida/agent/SystemUI integration.
-- Face tracking relay: needs a root relay daemon.
 
 ## Safety
 
@@ -423,10 +406,10 @@ These local KernelSU modules are not suitable replacements for Settings toggles:
   See [device-change safety](MANAGER.md#device-change-safety).
 - Settings use normal shell commands; only the performance-policy and fixed Home Space Mode rate
   toggles require root, through `su -c`.
-- Setting IDs are validated against built-in definitions; there are no free-form commands.
-- Hiding the indicator does not change which apps can use the microphone or camera. It only hides
-  the indicator.
-- The performance overlay warning is not optional: turn it off when finished to avoid OLED burn-in.
+- Setting IDs are validated against built-in definitions.
+- Hiding the indicator only hides the indicator; it does not change which apps can use the microphone
+  or camera.
+- Turn off the performance overlay when finished to avoid OLED burn-in.
 - Disabling the guardian boundary is safety-related and requires confirmation.
 - `passthrough_window_available`, `theater_mode_on` and `obtain_mute_when_off_body` are documented
   but not exposed in the UI.
@@ -435,9 +418,6 @@ These local KernelSU modules are not suitable replacements for Settings toggles:
 
 | Symptom | What to try |
 |---|---|
-| `no adb device` | Reconnect wireless ADB; see [device selection](CLI.md#device-selection). |
-| Status is **Unknown** | Press **Refresh**. Check that the matching `settings get` command works in `adb shell`. |
-| Status is **Needs reapply** | Press **Reapply** to set all required keys. |
 | Dot returns after a reboot or update | Open Settings, check the status and reapply. |
-| Change fails with an error | Android may have blocked the write in a newer build. The App/Diagnostics tabs remain usable. |
+| Change fails with an error | Android may have blocked the write in a newer build. The Apps/Diagnostics tabs remain usable. |
 | XR control does nothing | The key is undocumented; check [Hidden and experimental ADB settings](HIDDEN_ADB_SETTINGS.md) and test one key at a time. |

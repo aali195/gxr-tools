@@ -21,8 +21,8 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
-If Python 3.11+ is already set up, you can skip the virtual environment. If `pip` reports an
-externally managed environment, use one (on Ubuntu/Debian install `python3-venv` first).
+If `pip` reports an externally managed environment, use the virtual environment (on Ubuntu/Debian
+install `python3-venv` first).
 
 `-e` links the console scripts to the checkout, so `git pull` updates the code. Re-run the install
 command after dependency changes.
@@ -42,13 +42,10 @@ ports are 8765, 8766 and 8768; if one is taken the app uses the next free port a
 URL. Use `--port` to choose a starting port, or `--no-open` to print the URL without launching a
 browser.
 
-`--browser` is the supported Linux UI. Without it the app tries pywebview first; pywebview is not
-installed on Linux by default, so it falls back to the browser. A native window would require
-pywebview plus GTK/WebKit or QtWebEngine and is not guaranteed to work from a virtual environment.
+`--browser` is the supported Linux UI. Without it the app tries pywebview and falls back to the
+browser; native windows are not supported by default.
 
 ## Command line
-
-The terminal commands also work:
 
 ```bash
 gxr-profiler devices

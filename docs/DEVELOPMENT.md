@@ -21,9 +21,8 @@ gxr-manager ui
 gxr-home-creator ui
 ```
 
-On Linux, use `--browser` for the UI; see the [Linux guide](LINUX.md). Without installing, run
-`python -m gxr_tools.profiler ...`, `python -m gxr_tools.manager.cli.app ...` or
-`python -m gxr_tools.home_creator.cli.app ...`.
+Without installing, run `python -m gxr_tools.profiler ...`,
+`python -m gxr_tools.manager.cli.app ...` or `python -m gxr_tools.home_creator.cli.app ...`.
 
 ## Architecture
 
@@ -88,9 +87,7 @@ dist/gxr-home-creator-cli.exe home creator terminal/CLI
 
 For a release package, the three GUI executables stay as individual downloads and
 `tools/package_release.py` groups the three CLI executables into
-`dist/gxr-tools-cli-<tag>.zip`. The ZIP includes `CLI-README.txt` and
-`CLI-SHA256SUMS.txt`; the top-level `SHA256SUMS.txt` covers the GUI executables
-and the CLI ZIP.
+`dist/gxr-tools-cli-<tag>.zip`. See the [CLI reference](CLI.md) for the archive contents.
 
 The manager bundles cryptography for APK signature checks and imports homes from
 `.gxrhome` bundles, plus its `gxr_tools/manager/samples/` data. The home creator
@@ -109,10 +106,8 @@ When invoked from a terminal with arguments, the windowed exes attach to the par
 manager exe. Shared preferences such as the last ADB address live in `settings.json` in the same
 folder. The exe folder must be writable, or pass `--runs-dir` / `--out`.
 
-Source runs use the current directory for runtime folders (`homes/`, `reports/`,
-`files-staging/`, `runs/`, `settings.json`). Set `GXR_RUNTIME_DIR` to an isolated folder when
-running from the repository; the test suite sets it automatically so tests do not write into the
-project root.
+Source runs use the current directory for runtime folders. Set `GXR_RUNTIME_DIR` to an isolated
+folder when running from the repository; the test suite does this automatically.
 
 ## CI and releases
 

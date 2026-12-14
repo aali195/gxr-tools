@@ -22,10 +22,8 @@ preferences, so importing, deploying, removing and freezing require root.
 Without root the tab can list built-in and installed environments and open the
 picker, but it cannot read or change custom, store or downloaded entries.
 
-There is no supported non-root way to add arbitrary homes. Android can install a
-package declaring `vst.3d.environment` without root, but Home accepts only twelve
-fixed environment names and conflicts with names already in use. The manager
-does not implement that path.
+Adding arbitrary homes requires root. The non-root package path is limited to twelve fixed names and
+is not implemented.
 
 ## Multiple homes and the applied home
 
@@ -150,13 +148,3 @@ bundled because its sample ships with the manager.
 
 The **Applied** badge comes from Home's `environment.xml`, not from a manager
 assumption. Applying a home is always done in the headset picker.
-
-## Validation
-
-Validated on a Galaxy XR with Home `1.0.02.4`: the sample and panorama homes
-appeared in the picker, applied correctly, survived a reboot and were removed
-without touching stock environments.
-
-The installed-environment scan covers the Google environment packages, Home's
-built-in catalogue and Home's downloaded/store entries. Arbitrary third-party
-packages declaring `vst.3d.environment` are not scanned or imported.
