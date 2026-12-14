@@ -18,7 +18,14 @@ from gxr_tools.core.device_connection import DeviceConnectionService
 from gxr_tools.core.device_connection import router as device_router
 from gxr_tools.core.paths import default_reports_dir
 from gxr_tools.core.recording_state import is_recording
-from gxr_tools.core.server import asset_version, install_local_guard, resolve_port, start_uvicorn, wait_for_server
+from gxr_tools.core.server import (
+    asset_version,
+    can_open_browser,
+    install_local_guard,
+    resolve_port,
+    start_uvicorn,
+    wait_for_server,
+)
 
 from ..core.file_errors import FileOperationError
 from .apps import AppsService
@@ -92,7 +99,12 @@ def create_manager_app(serial: str | None = None) -> FastAPI:
     return app
 
 
-def run_ui(port: int = 8766, browser: bool = False, serial: str | None = None) -> None:
+def run_ui(
+    port: int = 8766,
+    browser: bool = False,
+    serial: str | None = None,
+    open_browser: bool = True,
+) -> None:
     port = resolve_port(port)
     app = create_manager_app(serial)
     url = f"http://127.0.0.1:{port}"
@@ -110,7 +122,9 @@ def run_ui(port: int = 8766, browser: bool = False, serial: str | None = None) -
     if webview is None:
         import uvicorn
 
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        print(f"GXR Manager: {url}  (Ctrl+C to stop)", flush=True)
+        if open_browser and can_open_browser():
+            threading.Timer(1.0, lambda: webbrowser.open(url)).start()
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
         return
 

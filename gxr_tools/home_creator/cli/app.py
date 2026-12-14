@@ -289,11 +289,12 @@ def keygen(key_dir: Path | None = typer.Option(None, "--key-dir")) -> None:
 def ui(
     port: int = typer.Option(8768, "--port"),
     browser: bool = typer.Option(False, "--browser", help="open in the default browser"),
+    no_open: bool = typer.Option(False, "--no-open", help="print the UI URL without opening a browser"),
 ) -> None:
     """Launch the creator UI."""
     from ..server.app import run_ui
 
-    run_ui(port=port, browser=browser)
+    run_ui(port=port, browser=browser or no_open, open_browser=not no_open)
 
 
 @app.command()

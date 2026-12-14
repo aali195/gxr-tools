@@ -1,6 +1,7 @@
 # GXR Tools
 
-Three local Windows apps for a **Samsung Galaxy XR (SM-I610)**:
+Three local apps for a **Samsung Galaxy XR (SM-I610)**, shipped as Windows executables and
+runnable from a source checkout on Linux with the browser UI:
 
 | App | Executable | Use it to | Headset access |
 |---|---|---|---|
@@ -11,7 +12,12 @@ Three local Windows apps for a **Samsung Galaxy XR (SM-I610)**:
 The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
 `gxr-home-creator-cli.exe`) are distributed together in `gxr-tools-cli-<version>.zip`.
 
+On Linux the same apps run from a source checkout with `--browser`; see the
+[Linux guide](docs/LINUX.md).
+
 ## Requirements
+
+**Windows (packaged executables):**
 
 - Windows 10/11
 - `adb` on PATH, set via `ADB`, or placed next to the profiler/manager executable
@@ -19,12 +25,17 @@ The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
 - Microsoft Edge WebView2 runtime for the native windows
 - **No Python installation is needed for the packaged executables**
 
+**Linux (source checkout):**
+
+- Python 3.11+, a desktop browser and `adb`; see the [Linux guide](docs/LINUX.md) for setup
+
 ## Quick start
 
-1. Download the executables from the GitHub releases.
+1. On Windows, download the executables from the GitHub releases. On Linux, run from a source
+   checkout as described in the [Linux guide](docs/LINUX.md).
 2. Pair and connect the headset:
 
-   ```powershell
+   ```bash
    adb pair <headset-ip:pair-port> <pairing-code>
    adb connect <headset-ip:connect-port>
    adb devices
@@ -34,8 +45,8 @@ The optional terminal builds (`gxr-profiler-cli.exe`, `gxr-manager-cli.exe` and
    Wireless debugging port there, and optionally the pairing port/code if this PC has not been
    paired yet. Use **Retry** to re-check the connection or **Close** to dismiss the banner.
 
-3. Put the profiler and manager in the same writable folder so they share the recording lock.
-   The creator can sit anywhere; it never uses ADB.
+3. On Windows, put the profiler and manager in the same writable folder so they share the recording
+   lock. On Linux, run both from the checkout root. The creator can sit anywhere; it never uses ADB.
 
 ### Record a run
 
@@ -190,10 +201,11 @@ uninstalls or modifies packages. Details:
 ### Shared
 
 - [Documentation home](docs/README.md)
+- [Linux source checkout](docs/LINUX.md)
 
 ## Development and local data
 
-GXR Tools releases contain three GUI executables plus one optional CLI ZIP:
+GXR Tools Windows releases contain three GUI executables plus one optional CLI ZIP:
 
 - `gxr-profiler.exe`
 - `gxr-manager.exe`
@@ -206,16 +218,19 @@ folder containing `recording.json`. The CLI ZIP also includes `CLI-README.txt` a
 `CLI-SHA256SUMS.txt`.
 
 Building from source requires Python 3.11+; see
-[development, tests and packaging](docs/DEVELOPMENT.md).
+[development, tests and packaging](docs/DEVELOPMENT.md). For Linux, see the
+[Linux source checkout guide](docs/LINUX.md).
 
-`runs/` and `reports/` are created next to the profiler executable. Manager staging, backups and
-logs live next to the manager executable. The home creator uses `homes/` for keys, projects and
-exports. Keep these folders writable, and do not share raw runs without checking them; exported HTML
-redacts common network/device identifiers.
+In packaged Windows builds, `runs/` and `reports/` are created next to the profiler executable.
+Manager staging, backups and logs live next to the manager executable. The home creator uses
+`homes/` for keys, projects and exports. Source runs use the current working directory; run from the
+checkout root so the profiler and manager share the same runtime folder. Keep these folders writable,
+and do not share raw runs without checking them; exported HTML redacts common network/device
+identifiers.
 
 The UIs use local ports **8765** (profiler), **8766** (manager) and **8768** (creator), moving to the
-next free port if taken. They can run at once; the manager blocks device changes while the profiler
-records.
+next free port if taken. The browser UI prints the address it is serving. They can run at once; the
+manager blocks device changes while the profiler records.
 
 ## Acknowledgements
 

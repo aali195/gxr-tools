@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import subprocess
+import sys
 import threading
 import webbrowser
 from pathlib import Path
@@ -14,7 +16,14 @@ from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from gxr_tools.core.paths import ensure_writable_dir
-from gxr_tools.core.server import asset_version, install_local_guard, resolve_port, start_uvicorn, wait_for_server
+from gxr_tools.core.server import (
+    asset_version,
+    can_open_browser,
+    install_local_guard,
+    resolve_port,
+    start_uvicorn,
+    wait_for_server,
+)
 
 from ..artifact import ArtifactError
 from ..assets import AssetError
@@ -27,6 +36,18 @@ WEB_DIR = str(Path(__file__).resolve().parent / "web")
 COMMON_DIR = str(Path(__file__).resolve().parents[2] / "core" / "web_common")
 JS_FILES = ("app.js", "preview.js")
 log = logging.getLogger(__name__)
+
+
+def _open_local_path(path: Path) -> None:
+    """Open a folder in the platform file manager."""
+    if os.name == "nt":
+        os.startfile(str(path))  # noqa: S606
+        return
+    opener = "open" if sys.platform == "darwin" else "xdg-open"
+    try:
+        subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except OSError:
+        webbrowser.open(path.as_uri())
 
 
 def _store(request: Request) -> ProjectStore:
@@ -216,10 +237,7 @@ def create_creator_app(store: ProjectStore | None = None) -> FastAPI:
         try:
             path = _store(request).exports
             ensure_writable_dir(str(path))
-            if os.name == "nt":
-                os.startfile(str(path))  # noqa: S606
-            else:
-                webbrowser.open(path.as_uri())
+            _open_local_path(path)
             return {"ok": True, "path": str(path)}
         except Exception as exc:
             raise _fail(exc) from exc
@@ -230,7 +248,7 @@ def create_creator_app(store: ProjectStore | None = None) -> FastAPI:
     return app
 
 
-def run_ui(port: int = 8768, browser: bool = False) -> None:
+def run_ui(port: int = 8768, browser: bool = False, open_browser: bool = True) -> None:
     port = resolve_port(port)
     app = create_creator_app()
     url = f"http://127.0.0.1:{port}"
@@ -248,7 +266,9 @@ def run_ui(port: int = 8768, browser: bool = False) -> None:
     if webview is None:
         import uvicorn
 
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        print(f"GXR Home Creator: {url}  (Ctrl+C to stop)", flush=True)
+        if open_browser and can_open_browser():
+            threading.Timer(1.0, lambda: webbrowser.open(url)).start()
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
         return
 

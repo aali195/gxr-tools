@@ -17,7 +17,14 @@ from gxr_tools.core.app_settings import AppSettings
 from gxr_tools.core.device_connection import DeviceConnectionService
 from gxr_tools.core.device_connection import router as device_router
 from gxr_tools.core.paths import default_runs_dir
-from gxr_tools.core.server import asset_version, install_local_guard, resolve_port, start_uvicorn, wait_for_server
+from gxr_tools.core.server import (
+    asset_version,
+    can_open_browser,
+    install_local_guard,
+    resolve_port,
+    start_uvicorn,
+    wait_for_server,
+)
 
 from ..runs.store import RunStore
 from .export import ExportService, make_js_api
@@ -71,7 +78,13 @@ def create_app(runs_dir: str | None = None, serial: str | None = None) -> FastAP
     return app
 
 
-def run_ui(port: int = 8765, browser: bool = False, runs_dir: str | None = None, serial: str | None = None) -> None:
+def run_ui(
+    port: int = 8765,
+    browser: bool = False,
+    runs_dir: str | None = None,
+    serial: str | None = None,
+    open_browser: bool = True,
+) -> None:
     port = resolve_port(port)
     runs_dir = runs_dir or default_runs_dir()
     app = create_app(runs_dir, serial)
@@ -89,7 +102,9 @@ def run_ui(port: int = 8765, browser: bool = False, runs_dir: str | None = None,
     if webview is None:
         import uvicorn
 
-        threading.Timer(1.0, lambda: webbrowser.open(url)).start()
+        print(f"GXR Profiler: {url}  (Ctrl+C to stop)", flush=True)
+        if open_browser and can_open_browser():
+            threading.Timer(1.0, lambda: webbrowser.open(url)).start()
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
         return
 

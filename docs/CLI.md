@@ -11,6 +11,9 @@ Extract the CLI ZIP into the same folder as the GUI executables to share the pro
 with GXR Manager. If the CLI files live elsewhere, set `GXR_STATE_DIR` to the folder containing
 `recording.json`.
 
+On Linux, use the installed/source commands and the browser UI (`--browser`); see the
+[Linux guide](LINUX.md).
+
 ## GXR Profiler CLI
 
 From a source checkout without installing:
@@ -29,11 +32,14 @@ gxr-profiler-cli.exe ui
 gxr-profiler ui
 gxr-profiler ui --browser
 
+# print the URL without opening a browser
+gxr-profiler ui --browser --no-open
+
 # record runs
 gxr-profiler record --name before --duration 900 --cooldown 37
 gxr-profiler record --name after  --duration 900 --cooldown 37
 
-# compare runs -> reports/before_vs_after.html next to the exe
+# compare runs -> reports/before_vs_after.html in the runtime folder
 gxr-profiler report before after
 
 gxr-profiler runs
@@ -74,9 +80,13 @@ defaults, cadence details and measured overhead are documented in
 
 The manager has a small CLI for opening the UI and checking the connection state:
 
-```powershell
+```bash
 gxr-manager-cli.exe ui        # open the manager UI
 gxr-manager-cli.exe status    # devices + whether the profiler is recording
+
+# source checkout / Linux
+gxr-manager ui --browser
+gxr-manager ui --browser --no-open
 ```
 
 From a source checkout: `python -m gxr_tools.manager.cli.app ui` or
@@ -90,7 +100,7 @@ require the local UI confirmation flow. See [device-change safety](MANAGER.md#de
 **No `--serial` is needed** once the headset is paired. Both apps auto-select a single device,
 collapsing duplicate TCP and mDNS transports of the same headset. Pass `--serial <id>` or set
 `ANDROID_SERIAL` only if multiple devices are connected. The adb executable is taken from `ADB`, then
-`adb(.exe)` next to the executable, then `platform-tools/adb(.exe)`, then `PATH`.
+`adb`/`adb.exe` in the runtime folder, then `platform-tools/` under it, then `PATH`.
 
 Both GUI apps show a **Connect headset** banner when no device is ready. The dialog accepts the
 Wireless debugging IP and connection port, plus optional pairing port and pairing code; it runs

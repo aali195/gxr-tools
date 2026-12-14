@@ -100,7 +100,9 @@ class RealAdb:
                 creationflags=_NO_WINDOW,
             )
         except FileNotFoundError as exc:
-            raise AdbError("adb executable not found (set ADB or place adb.exe next to the app executable)") from exc
+            raise AdbError(
+                "adb executable not found (set ADB or place adb next to the app executable or in platform-tools/)"
+            ) from exc
         except subprocess.TimeoutExpired as exc:
             raise AdbError(f"adb timed out: {' '.join(cmd)}") from exc
 

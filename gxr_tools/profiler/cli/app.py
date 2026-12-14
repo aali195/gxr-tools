@@ -193,13 +193,20 @@ def devices() -> None:
 def ui(
     port: int = typer.Option(8765, "--port"),
     browser: bool = typer.Option(False, "--browser", help="open in the default browser instead of a native window"),
+    no_open: bool = typer.Option(False, "--no-open", help="print the UI URL without opening a browser"),
     runs_dir: str | None = typer.Option(None, "--runs-dir"),
     serial: str | None = typer.Option(None, "--serial"),
 ) -> None:
     """Launch the viewer/recorder app."""
     from ..server.app import run_ui
 
-    run_ui(port=port, browser=browser, runs_dir=runs_dir or default_runs_dir(), serial=serial)
+    run_ui(
+        port=port,
+        browser=browser or no_open,
+        runs_dir=runs_dir or default_runs_dir(),
+        serial=serial,
+        open_browser=not no_open,
+    )
 
 
 # aliases

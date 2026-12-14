@@ -18,12 +18,13 @@ app = typer.Typer(
 def ui(
     port: int = typer.Option(8766, "--port"),
     browser: bool = typer.Option(False, "--browser", help="open in the default browser"),
+    no_open: bool = typer.Option(False, "--no-open", help="print the UI URL without opening a browser"),
     serial: str | None = typer.Option(None, "--serial", help="adb device serial (auto-detected)"),
 ) -> None:
     """Launch the manager UI."""
     from ..server.app import run_ui
 
-    run_ui(port=port, browser=browser, serial=serial)
+    run_ui(port=port, browser=browser or no_open, serial=serial, open_browser=not no_open)
 
 
 @app.command()

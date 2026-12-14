@@ -16,6 +16,10 @@ The CLI executables are distributed together in `gxr-tools-cli-<version>.zip`; t
 the three GUI executables. Extract the CLI ZIP into the same folder as the GUI apps to share the
 profiler recording lock, or set `GXR_STATE_DIR` to the folder containing `recording.json`.
 
+The table shows the Windows packaged names. On Linux the apps run from a source checkout as
+`gxr-profiler`, `gxr-manager` and `gxr-home-creator` with the browser UI; see the
+[Linux guide](LINUX.md).
+
 ## GXR Profiler
 
 - [Profiler guide](PROFILER.md) - capture profiles, output/schema, data sources, safety and fair runs.
@@ -38,6 +42,7 @@ profiler recording lock, or set `GXR_STATE_DIR` to the folder containing `record
 ## Shared reference
 
 - [Development, tests and packaging](DEVELOPMENT.md)
+- [Linux source checkout](LINUX.md) - install, browser UI, runtime folders and ADB setup.
 - [CLI reference](CLI.md) - profiler, manager and home creator CLIs, plus device selection.
 - [Examples](examples/README.md) - sanitized snippets and device quirks.
 - [Exported reports](gxr-findings/reports/README.md) - thermal-mod and soft-reboot investigations.

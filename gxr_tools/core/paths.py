@@ -43,7 +43,5 @@ def ensure_writable_dir(path: str | os.PathLike[str]) -> str:
         with tempfile.NamedTemporaryFile(dir=p, prefix=".gxr-profiler-write-", delete=True):
             pass
     except OSError as exc:
-        raise OSError(
-            f"directory is not writable: {p}. Move gxr-profiler.exe to a writable folder or pass --runs-dir / --out."
-        ) from exc
+        raise OSError(f"directory is not writable: {p}. Choose a writable folder or set GXR_RUNTIME_DIR.") from exc
     return str(p)

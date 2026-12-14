@@ -1,6 +1,6 @@
 # Development, testing & packaging
 
-[Documentation home](README.md) | [Profiler guide](PROFILER.md) | [Manager guide](MANAGER.md) | [CLI](CLI.md) | [Commands](COMMANDS.md)
+[Documentation home](README.md) | [Profiler guide](PROFILER.md) | [Manager guide](MANAGER.md) | [CLI](CLI.md) | [Commands](COMMANDS.md) | [Linux](LINUX.md)
 
 Quick use of the packaged apps is covered in the root [README](../README.md). This page is for
 running the **GXR Tools** suite from source, understanding the layout, testing changes and building
@@ -10,19 +10,20 @@ the six local executable artifacts that feed the released GUI and CLI packages.
 
 Requirements:
 
-- Windows + Python 3.11+
+- Windows or Linux + Python 3.11+
 - `adb` on PATH, set via `ADB`, or placed next to the executable (a `platform-tools` subfolder also works)
 - Headset paired over wireless ADB
 
-```powershell
-pip install -e ".[dev]"
+```bash
+python -m pip install -e ".[dev]"
 gxr-profiler ui
 gxr-manager ui
-gxr-home-creator --help
+gxr-home-creator ui
 ```
 
-Without installing, run `python -m gxr_tools.profiler ...` or
-`python -m gxr_tools.manager.cli.app ...`.
+On Linux, use `--browser` for the UI; see the [Linux guide](LINUX.md). Without installing, run
+`python -m gxr_tools.profiler ...`, `python -m gxr_tools.manager.cli.app ...` or
+`python -m gxr_tools.home_creator.cli.app ...`.
 
 ## Architecture
 
@@ -122,7 +123,9 @@ project root.
 - manual dispatch
 - `v*` tag pushes
 
-The `build-test` job runs Ruff formatting/linting, JavaScript syntax checks and pytest on Python 3.11 and 3.13.
+The `build-test` job runs Ruff formatting/linting, JavaScript syntax checks and pytest on Windows
+(Python 3.11 and 3.13) and Ubuntu (Python 3.13). The Linux job exercises the source-checkout path but
+does not build executables.
 
 The `release` job runs only for `v*` tags after tests pass. It:
 

@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import socket
+import sys
 import threading
 import time
 import urllib.request
@@ -56,6 +58,13 @@ def asset_version(*paths: str | Path) -> str:
         with open(path, "rb") as handle:
             digest.update(handle.read())
     return digest.hexdigest()[:16]
+
+
+def can_open_browser() -> bool:
+    """Return True when a desktop session can launch the default browser."""
+    if sys.platform in {"win32", "darwin"}:
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
 
 
 def install_local_guard(app: FastAPI) -> None:

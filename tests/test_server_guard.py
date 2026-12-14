@@ -1,6 +1,24 @@
+import sys
+
 import pytest
 
-from gxr_tools.core.server import is_local_origin
+from gxr_tools.core.server import can_open_browser, is_local_origin
+
+
+@pytest.mark.parametrize("platform", ["win32", "darwin"])
+def test_can_open_browser_on_desktop_platforms(monkeypatch, platform):
+    monkeypatch.setattr(sys, "platform", platform)
+    assert can_open_browser() is True
+
+
+def test_can_open_browser_requires_display_on_linux(monkeypatch):
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.delenv("DISPLAY", raising=False)
+    monkeypatch.delenv("WAYLAND_DISPLAY", raising=False)
+    assert can_open_browser() is False
+
+    monkeypatch.setenv("DISPLAY", ":0")
+    assert can_open_browser() is True
 
 
 @pytest.mark.parametrize(

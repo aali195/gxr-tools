@@ -20,6 +20,8 @@ htmlcov/
 .idea/
 .vscode/
 /recording.json
+/settings.json
+/platform-tools/
 /homes/
 /build-*/
 /dist-*/
