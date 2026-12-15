@@ -111,6 +111,10 @@ On Linux the same apps run from a source checkout with `--browser`. See the
 
 ![Files](docs/screenshots/manager/files.png)
 
+**Homes**
+
+![Homes](docs/screenshots/manager/homes.png)
+
 **Settings**
 
 ![Settings](docs/screenshots/manager/settings.png)
@@ -120,6 +124,8 @@ On Linux the same apps run from a source checkout with `--browser`. See the
 ### GXR Home Creator
 
 ![Home creator editor](docs/screenshots/creator/editor.png)
+
+Screenshots maybe outdated.
 
 ## Supported device
 
